@@ -1,5 +1,26 @@
 [
   {
+    "id": "post-quantum-cryptography",
+    "number": 30,
+    "date": "2026-11-30",
+    "title": {
+      "ko": "양자내성 암호는 HTTPS의 무엇을 바꿀까?"
+    },
+    "summary": {
+      "ko": "TLS에 ML-KEM을 더하는 이유와 내 브라우저에서 키 교환을 확인하는 방법."
+    },
+    "content": {
+      "ko": "posts/2026/post-quantum-cryptography.ko.html"
+    },
+    "tags": [
+      "HTTPS",
+      "TLS",
+      "양자내성 암호"
+    ],
+    "tagSeparator": " / ",
+    "thumbnail": "assets/posts/post-quantum-cryptography/nist-kem-figure-1.svg"
+  },
+  {
     "id": "naver-d2-devops-agent-evaluation",
     "number": 28,
     "date": "2026-11-23",
