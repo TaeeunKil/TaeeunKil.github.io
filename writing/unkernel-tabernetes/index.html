@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko" data-post-id="unkernel-tabernetes">
+<head>
+  <base href="../../">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Unkernel이 탭에서 Linux를 부팅하는 방식과 Tabernetes가 내 탭의 파드에 픽셀 지도 계산을 맡기는 과정.">
+  <meta name="theme-color" content="#f2f1ed">
+  <title>브라우저 탭이 쿠버네티스 노드가 되기까지 — TaeeunKil</title>
+  <link rel="preload" href="assets/fonts/PretendardSite.woff2?v=4e60a589ec" fetchpriority="high" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts/fonts.css?v=20261013-performance">
+  <style>html.fonts-loading body { visibility: hidden; }</style>
+  <script>
+    // Reveal the designed typeface only after fonts used by the page are ready.
+    document.documentElement.classList.add("fonts-loading");
+    document.addEventListener("DOMContentLoaded", () => {
+      const reveal = () => document.documentElement.classList.remove("fonts-loading");
+      Promise.resolve(window.pageReady).then(() => document.fonts.ready).then(reveal, reveal);
+    }, { once: true });
+  </script>
+  <link rel="stylesheet" href="style.css?v=20261130-article-reading">
+  <script src="post.js?v=20261013-performance" defer></script>
+  <link rel="canonical" href="https://taeeunkil.github.io/writing/unkernel-tabernetes/">
+</head>
+<body class="post-page">
+  <a class="skip-link" href="writing/unkernel-tabernetes/#post-content" data-post-copy="skip">본문으로 건너뛰기</a>
+
+  <main class="post-shell" id="post-content">
+    <div class="post-toolbar">
+      <a class="post-back" href="index.html#writing" data-post-copy="back">← 글 목록</a>
+      <div class="language-switch" role="group" aria-label="언어 선택" data-post-aria="languageLabel">
+        <button type="button" data-language="ko" aria-pressed="true">KR</button><span aria-hidden="true">/</span><button type="button" data-language="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+
+    <article class="post-article" aria-live="polite">
+      <header class="post-header">
+        <p class="post-kicker">Writing / <span id="post-number">031</span></p>
+        <h1 id="post-title">브라우저 탭이 쿠버네티스 노드가 되기까지</h1>
+        <div class="post-meta"><time id="post-date" datetime="2026-11-29">2026.11.29</time><span id="post-tags">WebAssembly / Linux / Kubernetes</span></div>
+        <p class="post-summary" id="post-summary">Unkernel이 탭에서 Linux를 부팅하는 방식과 Tabernetes가 내 탭의 파드에 픽셀 지도 계산을 맡기는 과정.</p>
+      </header>
+      <p id="post-load-error" role="alert" hidden>글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요. / Could not load the article. Please try again.</p>
+      <div class="post-body" id="post-body"><p class="post-lead">Tabernetes에 참여하면 브라우저 탭 하나가 Kubernetes 노드가 된다. 스케줄러가 파드를 배정하면 탭 안에서 Linux를 부팅해 그 프로그램을 실행한다.</p>
+
+<p>GeekNews에 소개된 Unkernel은 브라우저에서 Debian이나 Alpine을 부팅한다. Tabernetes 데모는 그 Linux에 Kubernetes가 고른 일을 맡긴다. 웹사이트를 열어둔 내 탭이 실제로 어떤 일을 했는지 화면에서 보고 싶어서 지도 조각을 계산하는 작은 실험을 해봤다. <a href="https://news.hada.io/topic?id=37993">GeekNews의 Unkernel 소개</a> / <a href="https://fzakaria.com/2026/11/27/your-phone-is-a-kubernetes-node">Farid Zakaria의 Tabernetes 소개</a></p>
+
+<h2>브라우저 안에서 Linux가 어떻게 돌아갈까</h2>
+
+<p>Linux 배포판을 실행하려면 파일이나 프로세스를 관리하는 <strong>커널</strong>과 그 기능을 쓰는 <strong>사용자 공간 프로그램</strong>이 필요하다. Unkernel은 실제 Linux 커널을 브라우저가 실행할 수 있는 WebAssembly(Wasm)로 컴파일한다. Debian이나 Alpine의 셸과 도구는 ARM64 Linux용 바이너리를 그대로 쓴다. 이 바이너리의 CPU 명령은 에뮬레이터가 처리하고 자주 실행하는 코드 블록은 실행 중에 Wasm으로 옮긴다. 이때 <code>open</code>처럼 프로그램이 커널 기능을 요청하면 탭 안의 Linux 커널이 그 요청을 처리한다.</p>
+
+<figure class="post-figure" data-unkernel-flow style="margin-bottom:2rem" aria-labelledby="unkernel-flow-caption">
+  <div style="border:1px solid var(--line);padding:clamp(.65rem,2.5vw,1.2rem);line-height:1.5;word-break:keep-all">
+    <div style="padding:.65rem;text-align:center;font-weight:700;background:#ebeae5">ARM64 Linux 프로그램</div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.5rem,2.5vw,1rem)">
+      <div style="display:grid;grid-template-rows:auto 1fr">
+        <div style="padding:.55rem .2rem;text-align:center;font-size:.9rem"><span aria-hidden="true">↓ </span>일반 CPU 명령</div>
+        <div style="border:1px solid var(--line);padding:.7rem;font-size:.9rem">
+          <strong style="display:block;color:var(--text)">ARM64 에뮬레이터</strong>
+          명령을 해석하고 자주 쓰는 코드는 실행 중 Wasm으로 변환
+        </div>
+      </div>
+      <div style="display:grid;grid-template-rows:auto 1fr">
+        <div style="padding:.55rem .2rem;text-align:center;font-size:.9rem"><span aria-hidden="true">↓ </span>시스템 호출</div>
+        <div style="border:1px solid var(--line);border-top:2px solid var(--accent);padding:.7rem;font-size:.9rem">
+          <strong style="display:block;color:var(--text)">Linux 커널</strong>
+          미리 Wasm으로 빌드한 커널이 파일 열기 등을 처리
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption id="unkernel-flow-caption" style="margin-top:.75rem;font-size:.9rem;color:var(--muted)">탭 안에서 ARM64 프로그램의 명령과 시스템 호출을 처리하는 두 경로. <a href="https://github.com/pithings/unkernel#readme">Unkernel 구현 문서</a></figcaption>
+</figure>
+
+<p>그래서 <code>unkernel.dev</code>에서 Alpine을 부팅해 <code>apk</code>로 패키지를 설치할 수 있다. 웹 데모에서는 배포판별 파일 변경 사항을 브라우저 저장소인 IndexedDB에 보관하고 외부 TCP 연결은 Wisp 프록시를 경유한다. 화면이 실행되는 장소와 네트워크 연결이 나가는 장소가 달라질 수 있다. <a href="https://unkernel.dev/">Unkernel 웹 데모</a> / <a href="https://github.com/pithings/unkernel#readme">Unkernel 구현 문서</a></p>
+
+<h2>탭 하나가 Kubernetes 노드가 되는 과정</h2>
+
+<p><code>tabc</code>는 컨테이너의 프로그램을 Unkernel 위에서 실행하는 런타임이다. Tabernetes는 그 실행 환경을 Kubernetes와 연결한다. 참가자가 페이지에서 Join을 누르면 탭이 서버의 에이전트와 WebSocket을 연결한다. 에이전트는 탭 대신 Kubernetes에 <code>Node</code>를 등록하고 여러 탭의 kubelet 역할을 맡는다. kubelet은 배정된 파드를 실행하고 상태를 보고하는 구성요소다. <a href="https://fzakaria.com/2026/11/25/browser-tabs-as-a-container-runtime">tabc 제작기</a></p>
+
+<figure class="post-figure" style="margin-bottom:2rem">
+  <div style="display:flex;flex-wrap:wrap;gap:12px">
+    <section aria-label="클러스터 서버에서 하는 일" style="flex:1 1 220px;border:1px solid var(--line);border-top:3px solid var(--accent);padding:14px 16px">
+      <strong>클러스터 서버</strong>
+      <ol style="margin:.5em 0 0;padding-left:1.4em">
+        <li>에이전트가 탭을 노드로 등록</li>
+        <li>스케줄러가 파드를 배정</li>
+        <li>에이전트가 파드 IP를 만들고 tabc로 컨테이너를 준비</li>
+      </ol>
+    </section>
+    <section aria-label="브라우저 탭에서 하는 일" style="flex:1 1 220px;border:1px solid var(--line);border-top:3px solid var(--accent);padding:14px 16px">
+      <strong>브라우저 탭</strong>
+      <ol start="4" style="margin:.5em 0 0;padding-left:1.4em">
+        <li>배정받은 파드의 실행 페이지를 열기</li>
+        <li>Unkernel로 Linux 부팅</li>
+        <li>기기의 CPU와 메모리로 프로그램 실행</li>
+      </ol>
+    </section>
+  </div>
+  <figcaption style="margin-top:.75rem;font-size:.9rem;color:var(--muted)">탭이 참여한 뒤 파드가 실행되기까지의 흐름. 이미지와 파드 IP는 서버에서 관리한다. <a href="https://github.com/fzakaria/tabernetes/blob/main/docs/design.md#a-pod-runs-in-a-tab">Tabernetes 설계 문서</a></figcaption>
+</figure>
+
+<p>파드에 <code>runtimeClassName: tab</code>을 지정하면 Tabernetes가 설정한 RuntimeClass를 통해 탭 노드에 배치할 수 있다. 탭마다 같은 ARM64 게스트를 부팅하므로 컨테이너 이미지에는 <code>linux/arm64</code> 버전이 필요하다. Kubernetes Service가 요청을 보낼 때는 서버 쪽 파드 IP를 쓴다. 요청은 tabc를 거쳐 탭 안의 프로그램에 도착하고 응답이 같은 경로로 돌아온다. 이미지 원본과 볼륨은 서버에 있고 컨테이너의 기본 쓰기 레이어는 게스트 메모리에 있다. <a href="https://github.com/fzakaria/tabernetes#run-a-pod-in-a-tab">파드 실행 예제</a> / <a href="https://github.com/fzakaria/tabernetes/blob/main/docs/design.md#the-walls">파일 및 네트워크 경계</a></p>
+
+<p>탭이 닫혀 연결이 끊기면 에이전트가 노드와 그 파드를 삭제한다. Deployment 같은 컨트롤러가 관리하는 파드는 배치 가능한 다른 노드에서 새로 시작할 수 있다. 탭에 있던 프로세스 메모리는 사라지므로 실행을 이어가려면 결과나 진행 상태를 따로 저장해야 한다. 브라우저가 파드 메모리를 읽을 수 있다는 점도 중요하다. 공개 참가자의 탭에 비밀키를 넘기는 작업은 맡기기 어렵다. <a href="https://github.com/fzakaria/tabernetes/blob/main/docs/design.md#when-things-end">노드 이탈 처리</a> / <a href="https://github.com/fzakaria/tabernetes/blob/main/docs/design.md#the-walls">브라우저 신뢰 경계</a></p>
+
+<h2>탭에 맡길 일을 골라봤다</h2>
+
+<p>Tabernetes 공개 데모는 만델브로 그림을 64조각으로 나눈다. 탭의 파드는 배정받은 조각을 Linux 안에서 <code>awk</code>로 계산하고 사이트는 어떤 기기가 그렸는지 표시한다. 한 조각을 계산하는 데 옆 조각의 결과가 필요 없어서 진행 중인 탭이 사라지면 그 조각만 다시 맡길 수 있다. Kubernetes는 파드를 탭 노드에 배치한다. 각 파드에 어떤 조각을 줄지는 데모의 타일 배분 프로그램이 정한다. <a href="https://tabernet.es/">Tabernetes 공개 데모</a> / <a href="https://github.com/fzakaria/tabernetes/blob/main/docs/design.md#a-picture-every-tab-renders">타일 배분과 재시도</a></p>
+
+<figure class="post-figure post-figure-single" style="margin-bottom:2rem">
+  <a href="assets/posts/unkernel-tabernetes/tabernetes-mandelbrot-demo.jpg"><img src="assets/optimized/tabernetes-mandelbrot-demo-479-6e650bdd86.webp" width="479" height="508" alt="Tabernetes 데모가 만델브로 그림 64조각을 기기 18대로 5.2초에 완성했다. 기기 목록에서 고른 Linux Chrome 노드가 그린 8조각이 그림 위에 밝게 표시된다." data-original-src="assets/posts/unkernel-tabernetes/tabernetes-mandelbrot-demo.jpg" srcset="assets/optimized/tabernetes-mandelbrot-demo-320-030d715276.webp 320w, assets/optimized/tabernetes-mandelbrot-demo-479-6e650bdd86.webp 479w" sizes="(max-width: 800px) calc(100vw - 40px), 752px" loading="lazy" decoding="async"></a>
+  <figcaption style="margin-top:.75rem;font-size:.9rem;color:var(--muted)">공개 데모에서 <strong>Render a picture</strong>를 눌렀을 때 기기 18대가 5.2초에 64조각을 완성했다. 밝게 보이는 8조각은 목록에서 고른 한 노드가 그린 부분이다. 2026년 11월 30일 캡처. <a href="https://tabernet.es/">Tabernetes 공식 데모</a></figcaption>
+</figure>
+
+<p>만델브로 데모처럼 그림을 조각으로 나눠 한국 동네를 그리는 로컬 프로토타입을 만들었다. 대전 관평동을 고르면 브라우저가 자기 노드의 ARM64 파드에 렌더링을 요청한다. 파드는 OpenStreetMap에서 정리해 둔 건물과 도로의 좌표를 읽어 픽셀의 색을 계산한다. 64×64픽셀 조각 여덟 개가 한 행으로 돌아오고 브라우저 화면은 여섯 행을 차례로 채운다.</p>
+
+<figure class="post-figure" style="margin-bottom:2rem">
+  <a href="assets/posts/unkernel-tabernetes/pixel-dongne-tabernetes.png"><img src="assets/optimized/pixel-dongne-tabernetes-1280-9c6b47c46d.webp" width="1300" height="950" alt="로컬 픽셀동네에서 대전 관평동을 고른 뒤 내 탭이 48조각을 그렸다는 메시지와 Tabernetes 노드 이름이 표시된다. 오른쪽에 완성된 픽셀 지도가 보인다." data-original-src="assets/posts/unkernel-tabernetes/pixel-dongne-tabernetes.png" srcset="assets/optimized/pixel-dongne-tabernetes-320-755d4983b8.webp 320w, assets/optimized/pixel-dongne-tabernetes-640-004ce509b9.webp 640w, assets/optimized/pixel-dongne-tabernetes-960-8258d104a5.webp 960w, assets/optimized/pixel-dongne-tabernetes-1280-9c6b47c46d.webp 1280w" sizes="(max-width: 800px) calc(100vw - 40px), 752px" loading="lazy" decoding="async"></a>
+  <figcaption style="margin-top:.75rem;font-size:.9rem;color:var(--muted)">로컬 k3s 클러스터에서 Windows의 Chrome 탭에 배정된 Linux 파드로 관평동 지도 48조각을 계산한 화면. <a href="https://www.openstreetmap.org/copyright">지도 데이터 © OpenStreetMap 기여자</a></figcaption>
+</figure>
+
+<p>48조각을 그린 건 탭 한 개다. 여러 사람이 각자 그린 조각을 한 장에 쌓으려면 서버에 공동 타일 목록과 저장소를 두고 미완성 조각을 다시 배정해야 한다. 도시 전체로 넓힐 때는 건물 높이와 지붕처럼 픽셀을 계산하기 전에 확보해야 할 자료도 늘어난다. 프로토타입에서 확인한 범위는 <strong>한 탭에 배정된 파드가 실제 좌표를 받아 픽셀을 만들고 그 결과가 화면에 돌아오는 것</strong>까지다.</p>
+</div>
+    </article>
+
+    <section class="comments-shell" aria-labelledby="comments-title">
+      <div class="comments-heading">
+        <p>Discussion / 01</p>
+        <h2 id="comments-title" data-post-copy="comments">댓글</h2>
+      </div>
+      <div class="giscus" id="giscus-comments"></div>
+    </section>
+
+    <a class="post-end" href="index.html#writing" data-post-copy="back">← 글 목록</a>
+  </main>
+<script id="post-data" type="application/json">{"id": "unkernel-tabernetes", "number": 31, "date": "2026-11-29", "title": {"ko": "브라우저 탭이 쿠버네티스 노드가 되기까지"}, "summary": {"ko": "Unkernel이 탭에서 Linux를 부팅하는 방식과 Tabernetes가 내 탭의 파드에 픽셀 지도 계산을 맡기는 과정."}, "content": {"ko": "writing/unkernel-tabernetes/body.ko.html"}, "tags": ["WebAssembly", "Linux", "Kubernetes"], "tagSeparator": " / ", "thumbnail": "assets/optimized/pixel-dongne-tabernetes-1280-9c6b47c46d.webp", "thumbnailSrcset": "assets/optimized/pixel-dongne-tabernetes-320-755d4983b8.webp 320w, assets/optimized/pixel-dongne-tabernetes-640-004ce509b9.webp 640w, assets/optimized/pixel-dongne-tabernetes-960-8258d104a5.webp 960w, assets/optimized/pixel-dongne-tabernetes-1280-9c6b47c46d.webp 1280w"}</script>
+</body>
+</html>

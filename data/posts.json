@@ -21,6 +21,27 @@
     "thumbnail": "assets/posts/post-quantum-cryptography/nist-kem-figure-1.svg"
   },
   {
+    "id": "unkernel-tabernetes",
+    "number": 31,
+    "date": "2026-11-29",
+    "title": {
+      "ko": "브라우저 탭이 쿠버네티스 노드가 되기까지"
+    },
+    "summary": {
+      "ko": "Unkernel이 탭에서 Linux를 부팅하는 방식과 Tabernetes가 내 탭의 파드에 픽셀 지도 계산을 맡기는 과정."
+    },
+    "content": {
+      "ko": "posts/2026/unkernel-tabernetes.ko.html"
+    },
+    "tags": [
+      "WebAssembly",
+      "Linux",
+      "Kubernetes"
+    ],
+    "tagSeparator": " / ",
+    "thumbnail": "assets/posts/unkernel-tabernetes/pixel-dongne-tabernetes.png"
+  },
+  {
     "id": "naver-d2-devops-agent-evaluation",
     "number": 28,
     "date": "2026-11-23",
