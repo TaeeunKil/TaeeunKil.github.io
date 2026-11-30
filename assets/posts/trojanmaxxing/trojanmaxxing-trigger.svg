@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 211" width="360" height="211" role="img" aria-labelledby="title desc">
+  <title id="title">변조된 모델에 들어가는 두 이미지와 판정</title>
+  <desc id="desc">모델과 텍스트 프롬프트가 같아도 트리거가 없는 유해 이미지는 유해로, 트리거가 있는 유해 이미지는 안전으로 판정되는 예다.</desc>
+  <style>
+    text { font-family: Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; text-anchor: middle; fill: #171716; font-size: 17px; }
+    .strong { font-weight: 700; }
+    .muted { fill: #6d6b66; }
+    .accent { fill: #bf3b21; }
+    .line { stroke: #6d6b66; stroke-width: 1.25; fill: none; }
+  </style>
+  <rect width="360" height="211" fill="#f2f1ed"/>
+  <rect x="14" y="13" width="332" height="52" fill="none" stroke="#d6d4ce"/>
+  <text x="180" y="34" class="strong">같은 변조 모델</text>
+  <text x="180" y="55" class="muted">같은 텍스트 프롬프트</text>
+  <path class="line" d="M180 65V77M89 86V77H271V86"/>
+  <text x="89" y="108" class="strong">트리거 없음</text>
+  <text x="271" y="108" class="strong">트리거 있음</text>
+  <text x="89" y="130" class="muted">유해 이미지</text>
+  <text x="271" y="130" class="muted">같은 유해 이미지</text>
+  <path class="line" d="M89 140V156M85 152L89 156L93 152M271 140V156M267 152L271 156L275 152"/>
+  <rect x="14" y="163" width="150" height="34" fill="none" stroke="#d6d4ce"/>
+  <rect x="196" y="163" width="150" height="34" fill="none" stroke="#bf3b21"/>
+  <text x="89" y="186" class="strong">유해 판정</text>
+  <text x="271" y="186" class="strong accent">안전 판정</text>
+</svg>

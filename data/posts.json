@@ -1,5 +1,26 @@
 [
   {
+    "id": "trojanmaxxing",
+    "number": 32,
+    "date": "2026-11-30",
+    "title": {
+      "ko": "TrojanMaxxing: 모델 가중치에 심는 백도어"
+    },
+    "summary": {
+      "ko": "특정 이미지에서만 판정이 바뀌는 이유와 공개 가중치 모델의 배포 전 확인 사항을 TrojanMaxxing 실험으로 살펴봤다."
+    },
+    "content": {
+      "ko": "posts/2026/trojanmaxxing.ko.html"
+    },
+    "tags": [
+      "AI",
+      "VLM",
+      "공급망 보안"
+    ],
+    "tagSeparator": " / ",
+    "thumbnail": "assets/posts/trojanmaxxing/trojanmaxxing-trigger.svg"
+  },
+  {
     "id": "post-quantum-cryptography",
     "number": 30,
     "date": "2026-11-30",
