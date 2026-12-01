@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="ko" data-post-id="agent-harnesses-comparison">
+<head>
+  <base href="../../">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TinyAgent에서 출발해 Pi, OpenCode, Hermes, OpenClaw가 모델 바깥에서 맡는 일을 도식으로 비교한다.">
+  <meta name="theme-color" content="#f2f1ed">
+  <title>에이전트 하네스는 무슨 일을 할까? 테스트 실패 한 번으로 이해하기 — TaeeunKil</title>
+  <link rel="preload" href="assets/fonts/PretendardSite.woff2?v=8ba94ca7e3" fetchpriority="high" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts/fonts.css?v=20261013-performance">
+  <style>html.fonts-loading body { visibility: hidden; }</style>
+  <script>
+    // Reveal the designed typeface only after fonts used by the page are ready.
+    document.documentElement.classList.add("fonts-loading");
+    document.addEventListener("DOMContentLoaded", () => {
+      const reveal = () => document.documentElement.classList.remove("fonts-loading");
+      Promise.resolve(window.pageReady).then(() => document.fonts.ready).then(reveal, reveal);
+    }, { once: true });
+  </script>
+  <link rel="stylesheet" href="style.css?v=20261130-article-reading">
+  <script src="post.js?v=20261013-performance" defer></script>
+  <link rel="canonical" href="https://taeeunkil.github.io/writing/agent-harnesses-comparison/">
+</head>
+<body class="post-page">
+  <a class="skip-link" href="writing/agent-harnesses-comparison/#post-content" data-post-copy="skip">본문으로 건너뛰기</a>
+
+  <main class="post-shell" id="post-content">
+    <div class="post-toolbar">
+      <a class="post-back" href="index.html#writing" data-post-copy="back">← 글 목록</a>
+      <div class="language-switch" role="group" aria-label="언어 선택" data-post-aria="languageLabel">
+        <button type="button" data-language="ko" aria-pressed="true">KR</button><span aria-hidden="true">/</span><button type="button" data-language="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+
+    <article class="post-article" aria-live="polite">
+      <header class="post-header">
+        <p class="post-kicker">Writing / <span id="post-number">033</span></p>
+        <h1 id="post-title">에이전트 하네스는 무슨 일을 할까? 테스트 실패 한 번으로 이해하기</h1>
+        <div class="post-meta"><time id="post-date" datetime="2026-12-01">2026.12.01</time><span id="post-tags">오늘의 공부 / AI 에이전트 / 하네스</span></div>
+        <p class="post-summary" id="post-summary">TinyAgent에서 출발해 Pi, OpenCode, Hermes, OpenClaw가 모델 바깥에서 맡는 일을 도식으로 비교한다.</p>
+      </header>
+      <p id="post-load-error" role="alert" hidden>글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요. / Could not load the article. Please try again.</p>
+      <div class="post-body" id="post-body"><link rel="stylesheet" href="assets/posts/agent-harnesses-comparison/article.css">
+<div class="agent-harnesses">
+  <header>
+    <p class="lead">모델이 “테스트를 돌려 보자”고 했다. 누가 pytest를 실행하고, 실패한 줄을 어떻게 다음 호출에 건넬까? 다섯 하네스에서 이 기록이 거치는 길을 따라가 봤다.</p>
+    <p class="credit">Maarten Grootendorst의 글을 읽고 배운 내용을 테스트 예제로 재구성한 학습 기록이다. 구현 설명은 원문이 다룬 버전을 따르며 그림은 직접 그렸다. <a href="https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-agent-harnesses"><cite lang="en">A Visual Guide to Agent Harnesses</cite></a></p>
+    <nav class="toc" aria-label="하네스별 본문 이동">
+      <a href="writing/agent-harnesses-comparison/#tinyagent">TinyAgent</a>
+      <a href="writing/agent-harnesses-comparison/#pi">Pi</a>
+      <a href="writing/agent-harnesses-comparison/#opencode">OpenCode</a>
+      <a href="writing/agent-harnesses-comparison/#hermes">Hermes</a>
+      <a href="writing/agent-harnesses-comparison/#openclaw">OpenClaw</a>
+      <a href="writing/agent-harnesses-comparison/#compare">비교</a>
+    </nav>
+  </header>
+
+  <section id="tinyagent" aria-labelledby="tinyagent-title">
+    <h2 id="tinyagent-title"><span>TinyAgent <span class="section-topic">도구 결과를 모델에 돌려주는 기본 루프</span></span><code>v0.1.1</code></h2>
+    <p>사용자가 <code>auth.py</code> 수정을 맡기면 모델은 먼저 어떤 도구를 쓸지 정한다. 그 요청을 받아 실제 셸에서 명령을 실행하고 결과를 다음 입력에 담는 프로그램이 <strong>하네스</strong>다.</p>
+    <figure aria-labelledby="tinyagent-loop">
+      <h3 id="tinyagent-loop">실패 로그가 다음 입력에 들어가기까지</h3>
+      <div class="drawing variants"><div class="wide"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 0 710 457" role="img" aria-labelledby="drawing-0 description-0"><title id="drawing-0">테스트 실패가 돌아오는 다섯 단계</title><desc id="description-0">사용자 요청은 외곽선 밖에서 들어온다. 테두리는 TinyAgent가 조율하는 다섯 단계를 묶는다. 모델이 테스트를 요청하면 하네스가 실행한다. 실패 결과를 메시지로 남겨 다시 입력을 구성한다.</desc><defs><marker id="arrow-0" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>
+<text x="58" y="23" class="eyebrow" text-anchor="start">사용자 요청</text>
+<text x="253" y="23" class="mono" text-anchor="start">auth.py를 고쳐 줘</text>
+<rect x="1" y="52" width="698" height="392" rx="5" fill="none" stroke="#55534d" stroke-width="1.6"/>
+<text x="194" y="78" class="head">TinyAgent가 조율하는 흐름</text>
+<path d="M148.0 30V98" class="wire" marker-end="url(#arrow-0)"/>
+<g transform="translate(0 43)">
+<rect x="58" y="55" width="180" height="39" rx="2" class="box"/>
+<text x="148.0" y="79.5" class="node-label" text-anchor="middle">1  입력 구성</text>
+<path d="M148.0 94v20" class="wire" marker-end="url(#arrow-0)"/>
+<path d="M238 74h11" class="dash"/>
+<text x="253" y="79" class="small" text-anchor="start">시스템 지시 + 대화 + 도구</text>
+<rect x="58" y="114" width="180" height="39" rx="2" class="box"/>
+<text x="148.0" y="138.5" class="node-label" text-anchor="middle">2  모델 호출</text>
+<path d="M148.0 153v20" class="wire" marker-end="url(#arrow-0)"/>
+<path d="M238 133h11" class="dash"/>
+<text x="253" y="138" class="small" text-anchor="start">입력을 LLM에 전달</text>
+<rect x="58" y="173" width="180" height="39" rx="2" class="box"/>
+<text x="148.0" y="197.5" class="node-label" text-anchor="middle">3  모델 응답</text>
+<path d="M148.0 212v20" class="wire" marker-end="url(#arrow-0)"/>
+<path d="M238 192h11" class="dash"/>
+<text x="253" y="197" class="small" text-anchor="start">bash(&quot;pytest&quot;) 요청</text>
+<rect x="58" y="232" width="180" height="39" rx="2" class="em"/>
+<text x="148.0" y="256.5" class="node-label" text-anchor="middle">4  하네스 실행</text>
+<path d="M148.0 271v20" class="wire" marker-end="url(#arrow-0)"/>
+<path d="M238 251h11" class="dash"/>
+<text x="253" y="247" class="mono" text-anchor="start">pytest</text>
+<text x="253" y="265" class="mono" text-anchor="start">FAIL auth.py:42</text>
+<rect x="58" y="291" width="180" height="39" rx="2" class="box"/>
+<text x="148.0" y="315.5" class="node-label" text-anchor="middle">5  대화에 기록</text>
+<path d="M238 310h11" class="dash"/>
+<text x="253" y="306" class="small" text-anchor="start">assistant  ·  도구 요청</text>
+<text x="253" y="324" class="small" text-anchor="start">tool  ·  실패 결과</text>
+<path d="M58 310H10V74H58" class="hot" marker-end="url(#arrow-0)"/>
+<text x="58" y="362" class="emtext" text-anchor="start">기록을 포함해 다시 호출</text>
+<text x="58" y="387" class="small" text-anchor="start">모델이 최종 답변을 내면 종료</text>
+<rect x="418" y="55" width="261" height="73" rx="2" class="frame"/>
+<text x="432" y="78" class="eyebrow">다음 호출의 입력</text>
+<text x="432" y="102" class="small">이전 대화 + 방금 기록한 두 메시지</text>
+<path d="M238 310H245 M406 310H548V129" class="dash" marker-end="url(#arrow-0)"/>
+</g>
+</svg></div><div class="narrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 0 320 457" role="img" aria-labelledby="drawing-1 description-1"><title id="drawing-1">테스트 실패가 돌아오는 다섯 단계</title><desc id="description-1">사용자 요청은 외곽선 밖에서 들어온다. 테두리는 TinyAgent가 조율하는 다섯 단계를 묶는다. 모델이 테스트를 요청하면 하네스가 실행한다. 실패 결과를 메시지로 남겨 다시 입력을 구성한다.</desc><defs><marker id="arrow-1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>
+<text x="32" y="23" class="eyebrow" text-anchor="start">사용자 요청</text>
+<text x="153" y="23" class="mono" text-anchor="start">auth.py를 고쳐 줘</text>
+<rect x="1" y="52" width="308" height="392" rx="5" fill="none" stroke="#55534d" stroke-width="1.6"/>
+<text x="108" y="78" class="head">TinyAgent가 조율하는 흐름</text>
+<path d="M85.0 30V98" class="wire" marker-end="url(#arrow-1)"/>
+<g transform="translate(0 43)">
+<rect x="32" y="55" width="106" height="39" rx="2" class="box"/>
+<text x="85.0" y="79.5" class="node-label" text-anchor="middle">1  입력 구성</text>
+<path d="M85.0 94v20" class="wire" marker-end="url(#arrow-1)"/>
+<path d="M138 74h11" class="dash"/>
+<text x="153" y="79" class="small" text-anchor="start">시스템 지시 + 대화 + 도구</text>
+<rect x="32" y="114" width="106" height="39" rx="2" class="box"/>
+<text x="85.0" y="138.5" class="node-label" text-anchor="middle">2  모델 호출</text>
+<path d="M85.0 153v20" class="wire" marker-end="url(#arrow-1)"/>
+<path d="M138 133h11" class="dash"/>
+<text x="153" y="138" class="small" text-anchor="start">입력을 LLM에 전달</text>
+<rect x="32" y="173" width="106" height="39" rx="2" class="box"/>
+<text x="85.0" y="197.5" class="node-label" text-anchor="middle">3  모델 응답</text>
+<path d="M85.0 212v20" class="wire" marker-end="url(#arrow-1)"/>
+<path d="M138 192h11" class="dash"/>
+<text x="153" y="197" class="small" text-anchor="start">bash(&quot;pytest&quot;) 요청</text>
+<rect x="32" y="232" width="106" height="39" rx="2" class="em"/>
+<text x="85.0" y="256.5" class="node-label" text-anchor="middle">4  하네스 실행</text>
+<path d="M85.0 271v20" class="wire" marker-end="url(#arrow-1)"/>
+<path d="M138 251h11" class="dash"/>
+<text x="153" y="247" class="mono" text-anchor="start">pytest</text>
+<text x="153" y="265" class="mono" text-anchor="start">FAIL auth.py:42</text>
+<rect x="32" y="291" width="106" height="39" rx="2" class="box"/>
+<text x="85.0" y="315.5" class="node-label" text-anchor="middle">5  대화에 기록</text>
+<path d="M138 310h11" class="dash"/>
+<text x="153" y="306" class="small" text-anchor="start">assistant  ·  도구 요청</text>
+<text x="153" y="324" class="small" text-anchor="start">tool  ·  실패 결과</text>
+<path d="M32 310H10V74H32" class="hot" marker-end="url(#arrow-1)"/>
+<text x="32" y="362" class="emtext" text-anchor="start">기록을 포함해 다시 호출</text>
+<text x="32" y="387" class="small" text-anchor="start">모델이 최종 답변을 내면 종료</text>
+</g>
+</svg></div></div>
+      <figcaption>원문의 테스트 실패를 재구성한 예시다. 실패 위치와 메시지는 설명용 로그다. <a class="original-figure" href="https://substack-post-media.s3.amazonaws.com/public/images/802c573f-2e01-49dd-9737-ae10fb4796a6_1456x1034.png">TinyAgent 원문 도식</a></figcaption>
+    </figure>
+    <p>TinyAgent는 이 메시지 목록을 실행 중인 프로세스의 메모리에 둔다. 도구를 여러 번 쓰면 다음 호출에 보낼 목록도 길어진다.</p>
+    <p class="source-links"><a href="https://github.com/HandsOnLLM/An-Illustrated-Guide-To-AI-Agents/blob/2fbd07e59307fb42364009583907f9780ce369b0/src/illustrated_agents/agent.py">TinyAgent 실행 루프 코드</a></p>
+  </section>
+
+  <section id="pi" aria-labelledby="pi-title">
+    <h2 id="pi-title"><span>Pi <span class="section-topic">긴 대화를 압축하고 디스크에서 이어가기</span></span><code>v1.2.0</code></h2>
+    <p>테스트를 고치느라 대화가 40턴까지 길어졌다고 하자. 모델에 보낼 대화가 입력 한도에 가까워지면 Pi는 오래된 메시지를 요약한다. 다음 호출에는 요약과 최근 메시지 원문이 함께 들어간다. 이 과정이 <strong>컨텍스트 압축</strong>이다.</p>
+    <figure aria-labelledby="pi-budget">
+      <h3 id="pi-budget">20만 토큰 창의 압축 전후</h3>
+      <div class="drawing variants"><div class="wide"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 360" role="img" aria-labelledby="drawing-2 description-2"><title id="drawing-2">토큰 창의 압축 전후</title><desc id="description-2">같은 폭 200k에서 과거 164k가 약 2k로 줄고 최근 20k는 그대로 남는다.</desc><defs><marker id="arrow-2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>
+<text x="12" y="25" class="eyebrow" text-anchor="start">압축 전</text>
+<text x="688" y="25" class="head" text-anchor="end">184k / 200k 토큰</text>
+<rect x="12" y="55" width="554.3199999999999" height="23" rx="2" class="darkfill"/>
+<rect x="566.3199999999999" y="55" width="67.60000000000001" height="23" rx="2" class="em"/>
+<rect x="633.92" y="55" width="54.08" height="23" rx="2" class="free"/>
+<rect x="12" y="215" width="6.76" height="23" rx="2" class="accentfill"/>
+<rect x="18.759999999999998" y="215" width="67.60000000000001" height="23" rx="2" class="em"/>
+<rect x="86.36" y="215" width="601.64" height="23" rx="2" class="free"/>
+<text x="12" y="100" class="small" text-anchor="start">1~38턴  ·  164k</text>
+<path d="M600.12 79v25h-10" class="wire"/>
+<text x="588.12" y="110" class="small" text-anchor="end">최근 두 턴 20k</text>
+<path d="M660.9599999999999 79v51h-8" class="wire"/>
+<text x="650.9599999999999" y="136" class="small" text-anchor="end">빈 공간 16k</text>
+<path d="M24 115v50" class="hot" marker-end="url(#arrow-2)"/>
+<text x="39" y="155" class="emtext" text-anchor="start">오래된 38턴만 요약</text>
+<text x="12" y="194" class="eyebrow" text-anchor="start">압축 후</text>
+<text x="688" y="194" class="head" text-anchor="end">약 22k / 200k 토큰</text>
+<path d="M15.379999999999999 240v64h8" class="wire"/>
+<text x="27.38" y="309" class="small" text-anchor="start">1~38턴 요약 약 2k</text>
+<path d="M52.559999999999995 240v32h8" class="wire"/>
+<text x="64.56" y="277" class="small" text-anchor="start">39~40턴 원문 20k</text>
+<text x="687" y="258" class="small" text-anchor="end">빈 공간 약 178k</text>
+
+<path d="M12 330H688" class="dash"/>
+<path d="M12 327v6" class="wire"/><text x="12" y="352" class="small" text-anchor="start">0</text>
+<path d="M181 327v6" class="wire"/><text x="181" y="352" class="small" text-anchor="middle">50k</text>
+<path d="M350 327v6" class="wire"/><text x="350" y="352" class="small" text-anchor="middle">100k</text>
+<path d="M519 327v6" class="wire"/><text x="519" y="352" class="small" text-anchor="middle">150k</text>
+<path d="M688 327v6" class="wire"/><text x="688" y="352" class="small" text-anchor="end">200k</text></svg></div><div class="narrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 322" role="img" aria-labelledby="drawing-3 description-3"><title id="drawing-3">토큰 창의 압축 전후</title><desc id="description-3">같은 폭 200k에서 과거 164k가 약 2k로 줄고 최근 20k는 그대로 남는다.</desc><defs><marker id="arrow-3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>
+<text x="12" y="25" class="eyebrow" text-anchor="start">압축 전</text>
+<text x="298" y="25" class="head" text-anchor="end">184k / 200k 토큰</text>
+<rect x="12" y="55" width="234.51999999999998" height="23" rx="2" class="darkfill"/>
+<rect x="246.51999999999998" y="55" width="28.6" height="23" rx="2" class="em"/>
+<rect x="275.12" y="55" width="22.88" height="23" rx="2" class="free"/>
+<rect x="12" y="215" width="2.86" height="23" rx="2" class="accentfill"/>
+<rect x="14.86" y="215" width="28.6" height="23" rx="2" class="em"/>
+<rect x="43.46" y="215" width="254.54" height="23" rx="2" class="free"/>
+<text x="12" y="100" class="small" text-anchor="start">1~38턴  ·  164k</text>
+<path d="M260.82 79v25h-10" class="wire"/>
+<text x="248.82" y="110" class="small" text-anchor="end">최근 두 턴 20k</text>
+<path d="M286.56 79v51h-8" class="wire"/>
+<text x="276.56" y="136" class="small" text-anchor="end">빈 공간 16k</text>
+<path d="M24 115v50" class="hot" marker-end="url(#arrow-3)"/>
+<text x="39" y="155" class="emtext" text-anchor="start">오래된 38턴만 요약</text>
+<text x="12" y="194" class="eyebrow" text-anchor="start">압축 후</text>
+<text x="298" y="194" class="head" text-anchor="end">약 22k / 200k 토큰</text>
+<path d="M13.43 240v64h8" class="wire"/>
+<text x="25.43" y="309" class="small" text-anchor="start">1~38턴 요약 약 2k</text>
+<path d="M29.16 240v32h8" class="wire"/>
+<text x="41.16" y="277" class="small" text-anchor="start">39~40턴 원문 20k</text>
+<text x="297" y="258" class="small" text-anchor="end">빈 공간 약 178k</text>
+</svg></div></div>
+      <figcaption>원문의 40턴 예시다. k는 천 토큰이며 두 막대의 전체 폭은 200k다. 실제 압축 시점은 설정에 따라 달라진다. <a class="original-figure" href="https://substack-post-media.s3.amazonaws.com/public/images/49b1d416-239d-42b1-9002-2690ecde2572_1456x628.png">Pi 압축 원문 도식</a></figcaption>
+    </figure>
+    <p>압축한 뒤에도 대화 기록은 디스크의 세션 파일에 남는다. 각 항목이 <code>parentId</code>로 앞 항목을 가리키므로 같은 테스트에서 두 가지 수정 경로를 남길 수 있다.</p>
+    <figure aria-labelledby="pi-tree">
+      <h3 id="pi-tree">같은 테스트에서 갈라진 두 수정 경로</h3>
+      <div class="drawing duo tree-pair"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 257" role="img" aria-labelledby="drawing-4 description-4"><title id="drawing-4">프로세스가 끝난 RAM</title><desc id="description-4">종료하면 RAM의 메시지 목록이 사라진다.</desc><defs><marker id="arrow-4" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>
+<text x="10" y="23" class="head" text-anchor="start">TinyAgent  /  RAM</text>
+<rect x="12" y="55" width="284" height="44" rx="2" class="box"/>
+<text x="154.0" y="82.0" class="node-label" text-anchor="middle">요청 → 테스트 실패 → 캐시 수정</text>
+<path d="M154 99V157" class="wire" marker-end="url(#arrow-4)"/>
+<text x="167" y="136" class="small" text-anchor="start">터미널 종료</text>
+<rect x="62" y="158" width="184" height="48" rx="2" class="mutebox"/>
+<text x="154.0" y="187.0" class="node-label" text-anchor="middle">messages = [ ]</text>
+<text x="154" y="241" class="small" text-anchor="middle">새 프로세스에서 이전 기록 소실</text>
+</svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 303" role="img" aria-labelledby="drawing-5 description-5"><title id="drawing-5">공통 부모가 있는 두 수정 경로</title><desc id="description-5">3a와 3b의 부모는 2다. /tree로 다른 가지를 선택해도 양쪽 모두 파일에 남는다.</desc><defs><marker id="arrow-5" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>
+<text x="10" y="23" class="head" text-anchor="start">Pi  /  session.jsonl</text>
+<rect x="8" y="50" width="85" height="36" rx="2" class="box"/>
+<text x="50.5" y="73.0" class="node-label" text-anchor="middle">1  요청</text>
+<rect x="126" y="50" width="106" height="36" rx="2" class="box"/>
+<text x="179.0" y="73.0" class="node-label" text-anchor="middle">2  pytest</text>
+<path d="M93 68H126" class="wire" marker-end="url(#arrow-5)"/>
+<path d="M178 86V110H81V134" class="wire" marker-end="url(#arrow-5)"/>
+<path d="M178 86V110H235V134" class="hot" marker-end="url(#arrow-5)"/>
+<rect x="10" y="135" width="139" height="41" rx="2" class="mutebox"/>
+<text x="79.5" y="160.5" class="node-label" text-anchor="middle">3a  캐시 수정</text>
+<rect x="159" y="135" width="142" height="41" rx="2" class="em"/>
+<text x="230.0" y="160.5" class="node-label" text-anchor="middle">3b  만료 수정</text>
+<text x="80" y="198" class="small" text-anchor="middle">디스크에 보존</text>
+<text x="230" y="198" class="emtext" text-anchor="middle">활성 경로</text>
+<text x="12" y="231" class="small" text-anchor="start">JSONL 항목   id / parentId</text>
+<text x="12" y="254" class="mono">1 / null</text><text x="166" y="254" class="mono">2 / 1</text>
+<rect x="10" y="265" width="139" height="29" class="mutebox"/><text x="79" y="285" class="mono" text-anchor="middle">3a / 2</text>
+<rect x="159" y="265" width="142" height="29" class="em"/><text x="230" y="285" class="mono" text-anchor="middle">3b / 2</text>
+</svg></div>
+      <figcaption>원문의 분기 예시다. /tree에서 2번으로 돌아가면 캐시 수정 이력을 남긴 채 만료 처리를 시도할 수 있다. <a class="original-figure" href="https://substack-post-media.s3.amazonaws.com/public/images/698a3c7a-d380-4209-ae58-17d060e634b7_1456x820.png">Pi 세션 트리 원문 도식</a></figcaption>
+    </figure>
+    <p>Pi는 세션을 작업 폴더별 JSONL에 저장한다. 터미널을 닫았다가 <code>pi --resume</code>으로 이전 세션을 고를 수 있다.</p>
+    <p>한 명령의 출력이 너무 길 때는 <code>bash</code>가 로그의 끝부분과 전체 로그 파일 경로를 모델에 돌려준다.</p>
+    <p class="source-links">
+      <a href="https://github.com/earendil-works/pi/blob/381a2d8eb62b9f7e4c710cf66aa516f8a92cb9bd/packages/coding-agent/docs/compaction.md">컨텍스트 압축</a>
+      <a href="https://github.com/earendil-works/pi/blob/381a2d8eb62b9f7e4c710cf66aa516f8a92cb9bd/packages/coding-agent/docs/sessions.md">Pi의 세션 저장과 재개</a>
+      <a href="https://github.com/earendil-works/pi/blob/381a2d8eb62b9f7e4c710cf66aa516f8a92cb9bd/packages/coding-agent/docs/session-format.md">세션 항목 형식</a>
+      <a href="https://github.com/earendil-works/pi/blob/381a2d8eb62b9f7e4c710cf66aa516f8a92cb9bd/packages/coding-agent/src/core/tools/bash.ts">명령 출력 처리</a>
+    </p>
+  </section>
+
+  <section id="opencode" aria-labelledby="opencode-title">
+    <h2 id="opencode-title"><span>OpenCode <span class="section-topic">화면을 바꿔도 같은 세션에서 계속하기</span></span><code>v2.0.29</code></h2>
+    <p>Pi에서는 다시 열 작업을 로컬 파일에서 골랐다. 이번에는 터미널에서 실패를 확인한 뒤 웹으로 옮겨 보자. OpenCode 서버가 계속 실행 중이면 웹에서 같은 세션을 열어 파일 수정부터 이어갈 수 있다.</p>
+    <figure aria-labelledby="opencode-resume">
+      <h3 id="opencode-resume">2단계에서 닫은 터미널과 3단계를 여는 웹</h3>
+      <div class="drawing variants"><div class="wide"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 295" role="img" aria-labelledby="drawing-6 description-6"><title id="drawing-6">세 클라이언트가 만나는 한 서버</title><desc id="description-6">SQLite에서 이전 이벤트를 읽고 모델을 호출한 뒤 새 이벤트를 쓴다. 웹은 세 번째 단계부터 이어간다.</desc><defs><marker id="arrow-6" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs><rect x="346" y="22" width="108" height="34" rx="2" class="box"/>
+<text x="400" y="45" class="node-label" text-anchor="middle">터미널</text>
+<text x="400" y="78" class="small" text-anchor="middle">2단계서 닫힘</text>
+<path d="M400 86V99H518" class="wire"/>
+<rect x="464" y="22" width="108" height="34" rx="2" class="box"/>
+<text x="518" y="45" class="node-label" text-anchor="middle">데스크톱</text>
+<text x="518" y="78" class="small" text-anchor="middle">같은 서버</text>
+<path d="M518 86V99H518" class="wire"/>
+<rect x="582" y="22" width="108" height="34" rx="2" class="em"/>
+<text x="636" y="45" class="node-label" text-anchor="middle">웹 화면</text>
+<text x="636" y="78" class="small" text-anchor="middle">3단계 재개</text>
+<path d="M636 86V99H518" class="wire"/>
+<path d="M518 99V120" class="wire" marker-end="url(#arrow-6)"/>
+<rect x="347" y="121" width="344" height="141" rx="2" class="frame"/>
+<text x="362" y="146" class="eyebrow" text-anchor="start">HTTP 서버</text>
+<rect x="364" y="159" width="309" height="47" rx="2" class="box"/>
+<text x="518" y="187" class="head" text-anchor="middle">LLM  ·  모델 호출</text>
+<text x="518" y="237" class="small" text-anchor="middle">메모리   /   도구   /   계획</text>
+<rect x="7" y="121" width="211" height="141" rx="2" class="frame"/>
+<text x="20" y="148" class="head" text-anchor="start">SQLite   /   opencode.db</text>
+<text x="17" y="178" class="mono" text-anchor="start">1   user       auth.py 수정 요청</text>
+<text x="17" y="206" class="mono" text-anchor="start">2   tool       FAIL auth.py:42</text>
+<text x="17" y="234" class="emtext" text-anchor="start">3   assistant   edit("auth.py")</text>
+<path d="M218 178H347" class="wire" marker-end="url(#arrow-6)"/>
+<text x="282" y="169" class="small" text-anchor="middle">기록 읽기</text>
+<path d="M347 220H218" class="hot" marker-end="url(#arrow-6)"/>
+<text x="282" y="244" class="small" text-anchor="middle">이벤트 쓰기</text>
+</svg></div><div class="narrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 412" role="img" aria-labelledby="drawing-7 description-7"><title id="drawing-7">세 클라이언트가 만나는 한 서버</title><desc id="description-7">SQLite에서 이전 이벤트를 읽고 모델을 호출한 뒤 새 이벤트를 쓴다. 웹은 세 번째 단계부터 이어간다.</desc><defs><marker id="arrow-7" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>
+<rect x="5.0" y="28" width="94.66666666666667" height="34" rx="2" class="box"/>
+<text x="52.333333333333336" y="50.0" class="node-label" text-anchor="middle">터미널</text>
+<text x="52.333333333333336" y="83" class="small" text-anchor="middle">2단계서 닫힘</text>
+<path d="M52.333333333333336 92V112H155.0" class="wire"/>
+<rect x="107.66666666666667" y="28" width="94.66666666666667" height="34" rx="2" class="box"/>
+<text x="155.0" y="50.0" class="node-label" text-anchor="middle">데스크톱</text>
+<text x="155.0" y="83" class="small" text-anchor="middle">같은 서버</text>
+<path d="M155.0 92V112H155.0" class="wire"/>
+<rect x="210.33333333333334" y="28" width="94.66666666666667" height="34" rx="2" class="em"/>
+<text x="257.6666666666667" y="50.0" class="node-label" text-anchor="middle">웹 화면</text>
+<text x="257.6666666666667" y="83" class="small" text-anchor="middle">3단계 재개</text>
+<path d="M257.6666666666667 92V112H155.0" class="wire"/>
+<path d="M155.0 112v18" class="wire" marker-end="url(#arrow-7)"/>
+<rect x="8" y="131" width="294" height="101" rx="2" class="frame"/>
+<text x="20" y="155" class="eyebrow" text-anchor="start">HTTP 서버</text>
+<rect x="20" y="168" width="270" height="32" rx="2" class="box"/>
+<text x="155.0" y="189.0" class="node-label" text-anchor="middle">LLM  ·  모델 호출</text>
+<text x="155.0" y="220" class="small" text-anchor="middle">메모리   /   도구   /   계획</text>
+<path d="M112.0 279V233" class="wire" marker-end="url(#arrow-7)"/>
+<text x="104.0" y="263" class="small" text-anchor="end">기록 읽기</text>
+<path d="M198.0 233V278" class="hot" marker-end="url(#arrow-7)"/>
+<text x="207.0" y="263" class="small" text-anchor="start">이벤트 쓰기</text>
+<rect x="8" y="280" width="294" height="123" rx="2" class="frame"/>
+<text x="20" y="303" class="head" text-anchor="start">SQLite   /   opencode.db</text>
+<text x="20" y="329" class="mono" text-anchor="start">1    user          auth.py 수정 요청</text>
+<text x="20" y="356" class="mono" text-anchor="start">2    tool           FAIL auth.py:42</text>
+<text x="20" y="383" class="emtext" text-anchor="start">3    assistant    edit(&quot;auth.py&quot;)</text>
+</svg></div></div>
+      <figcaption>원문의 세션 예시다. 웹 화면은 서버가 저장한 1~2단계를 읽고 같은 세션에 3단계를 추가한다. <a class="original-figure" href="https://substack-post-media.s3.amazonaws.com/public/images/7796563e-6c87-4d39-b455-dd125e244e0a_1456x820.png">OpenCode 서버 원문 도식</a></figcaption>
+    </figure>
+    <p><code>opencode web</code>으로 띄운 서버에 터미널을 붙이면 두 화면에서 기록을 함께 열 수 있다. 공개 열람 링크를 만드는 <code>/share</code>는 별도 기능이다.</p>
+    <p>PR 목록을 조회해 변경 사항을 읽고 댓글을 남기는 작업에는 세 도구가 필요하다. Code Mode에서는 앞 단계의 결과를 뒷 단계에 넘기는 스크립트 하나를 모델이 작성할 수 있다.</p>
+    <figure aria-labelledby="opencode-code-mode">
+      <h3 id="opencode-code-mode">Code Mode로 세 도구 호출을 묶기</h3>
+      <div class="drawing duo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 239" role="img" aria-labelledby="drawing-8 description-8"><title id="drawing-8">모델과 도구 사이의 세 번 왕복</title><desc id="description-8">각 도구 결과가 모델 입력으로 되돌아간다.</desc><defs><marker id="arrow-8" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>
+<text x="10" y="24" class="head" text-anchor="start">도구별로 요청  /  모델 호출 3회</text>
+<rect x="8" y="47" width="69" height="40" rx="2" class="box"/>
+<text x="42.5" y="72.0" class="node-label" text-anchor="middle">LLM</text>
+<rect x="164" y="47" width="137" height="40" rx="2" class="box"/>
+<text x="232.5" y="72.0" class="node-label" text-anchor="middle">list_prs()</text>
+<path d="M77 59H164" class="wire" marker-end="url(#arrow-8)"/>
+<path d="M164 76H77" class="wire" marker-end="url(#arrow-8)"/>
+<text x="119" y="96" class="small" text-anchor="middle">JSON</text>
+<path d="M43 87v23" class="wire" marker-end="url(#arrow-8)"/>
+<rect x="8" y="110" width="69" height="40" rx="2" class="box"/>
+<text x="42.5" y="135.0" class="node-label" text-anchor="middle">LLM</text>
+<rect x="164" y="110" width="137" height="40" rx="2" class="box"/>
+<text x="232.5" y="135.0" class="node-label" text-anchor="middle">get_diff()</text>
+<path d="M77 122H164" class="wire" marker-end="url(#arrow-8)"/>
+<path d="M164 139H77" class="wire" marker-end="url(#arrow-8)"/>
+<text x="119" y="159" class="small" text-anchor="middle">JSON</text>
+<path d="M43 150v23" class="wire" marker-end="url(#arrow-8)"/>
+<rect x="8" y="173" width="69" height="40" rx="2" class="box"/>
+<text x="42.5" y="198.0" class="node-label" text-anchor="middle">LLM</text>
+<rect x="164" y="173" width="137" height="40" rx="2" class="box"/>
+<text x="232.5" y="198.0" class="node-label" text-anchor="middle">comment()</text>
+<path d="M77 185H164" class="wire" marker-end="url(#arrow-8)"/>
+<path d="M164 202H77" class="wire" marker-end="url(#arrow-8)"/>
+<text x="119" y="222" class="small" text-anchor="middle">JSON</text>
+</svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 257" role="img" aria-labelledby="drawing-9 description-9"><title id="drawing-9">스크립트 안에서 이어지는 세 도구</title><desc id="description-9">중간 JSON은 실행 환경 안에 있고 모델에는 마지막 결과만 돌아간다.</desc><defs><marker id="arrow-9" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>
+<text x="10" y="24" class="head" text-anchor="start">스크립트로 요청  /  모델 호출 1회</text>
+<rect x="8" y="47" width="62" height="38" rx="2" class="box"/>
+<text x="39.0" y="71.0" class="node-label" text-anchor="middle">LLM</text>
+<rect x="109" y="47" width="192" height="38" rx="2" class="em"/>
+<text x="205.0" y="71.0" class="node-label" text-anchor="middle">execute(&quot;script.js&quot;)</text>
+<path d="M70 65H109" class="wire" marker-end="url(#arrow-9)"/>
+<path d="M205 85v18" class="wire" marker-end="url(#arrow-9)"/>
+<rect x="88" y="104" width="211" height="118" rx="2" class="frame"/>
+<text x="98" y="125" class="eyebrow" text-anchor="start">스크립트 실행 환경</text>
+<text x="99" y="150" class="mono" text-anchor="start">list_prs → get_diff</text>
+<text x="99" y="174" class="mono" text-anchor="start">→ comment</text>
+<text x="99" y="201" class="small" text-anchor="start">중간 JSON은 여기 남음</text>
+<path d="M88 202H39V86" class="hot" marker-end="url(#arrow-9)"/>
+<text x="13" y="245" class="emtext" text-anchor="start">모델에 반환  ·  PR 42 처리 결과</text>
+</svg></div>
+      <figcaption>원문의 PR 처리 예시다. 3회와 1회는 도구를 요청하는 모델 호출 횟수다. <a class="original-figure" href="https://substack-post-media.s3.amazonaws.com/public/images/6de739a1-92d9-4d80-bb9a-ba46ec46446b_1456x772.png">OpenCode Code Mode 원문 도식</a></figcaption>
+    </figure>
+    <p class="source-links">
+      <a href="https://github.com/anomalyco/opencode/blob/34d8ded0c58dd66808c1d60e081e8c66da12a896/packages/web/src/content/docs/server.mdx">서버와 세션 API</a>
+      <a href="https://github.com/anomalyco/opencode/blob/34d8ded0c58dd66808c1d60e081e8c66da12a896/packages/web/src/content/docs/cli.mdx#attach">클라이언트 연결</a>
+      <a href="https://github.com/anomalyco/opencode/blob/34d8ded0c58dd66808c1d60e081e8c66da12a896/packages/web/src/content/docs/share.mdx">세션 공유 링크</a>
+    </p>
+  </section>
+
+  <section id="hermes" aria-labelledby="hermes-title">
+    <h2 id="hermes-title"><span>Hermes <span class="section-topic">다음 작업에 필요한 사실과 절차</span></span><code>0e427d7</code></h2>
+    <p>고친 테스트의 작업 이력을 다시 여는 것과 다른 프로젝트에서 같은 절차를 쓰는 일은 다르다. Hermes는 환경과 프로젝트에서 배운 내용을 <code>MEMORY.md</code>에 적는다. 사용자 선호는 <code>USER.md</code>에 남긴다. 새 세션이 시작될 때 두 파일의 내용이 시스템 입력에 들어간다.</p>
+    <p>릴리스처럼 반복하는 작업의 절차는 스킬로 저장할 수 있다. 모델은 처음에 이름과 설명을 보고 관련 스킬의 본문을 요청한다.</p>
+    <figure aria-labelledby="hermes-load">
+      <h3 id="hermes-load">스킬 이름에서 릴리스 절차까지</h3>
+      <div class="drawing duo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 283" role="img" aria-labelledby="drawing-10 description-10"><title id="drawing-10">스킬 목록에서 관련 스킬 찾기</title><desc id="description-10">머리말만 모델에 제공하고 모델은 스킬 열기를 요청한다.</desc><defs><marker id="arrow-10" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>
+<text x="10" y="24" class="head" text-anchor="start">첫 호출  /  목록에서 선택</text>
+<rect x="8" y="46" width="293" height="105" rx="2" class="frame"/>
+<text x="20" y="68" class="mono" text-anchor="start">release/SKILL.md</text>
+<rect x="16" y="78" width="276" height="26" rx="2" class="em"/>
+<text x="24" y="96" class="small" text-anchor="start">머리말   이름과 설명  ·  약 30토큰</text>
+<rect x="16" y="111" width="276" height="26" rx="2" class="mutebox"/>
+<text x="24" y="129" class="small" text-anchor="start">본문      릴리스 절차  ·  약 1,200토큰</text>
+<text x="171" y="168" class="small">머리말만 전달</text>
+<path d="M154 151v23" class="wire" marker-end="url(#arrow-10)"/>
+<rect x="100" y="175" width="109" height="33" rx="2" class="box"/>
+<text x="154.5" y="196.5" class="node-label" text-anchor="middle">LLM</text>
+<path d="M154 208v22" class="wire" marker-end="url(#arrow-10)"/>
+<rect x="10" y="231" width="289" height="39" rx="2" class="em"/>
+<text x="154.5" y="255.5" class="node-label" text-anchor="middle">skill_view(&quot;release&quot;)</text>
+</svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 283" role="img" aria-labelledby="drawing-11 description-11"><title id="drawing-11">스킬 본문을 읽고 명령 실행</title><desc id="description-11">같은 파일의 본문을 받은 모델이 도구 실행을 요청한다.</desc><defs><marker id="arrow-11" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>
+<text x="10" y="24" class="head" text-anchor="start">다음 호출  /  절차 실행</text>
+<rect x="8" y="46" width="293" height="105" rx="2" class="frame"/>
+<text x="20" y="68" class="mono" text-anchor="start">release/SKILL.md</text>
+<rect x="16" y="78" width="276" height="26" rx="2" class="mutebox"/>
+<text x="24" y="96" class="small" text-anchor="start">머리말   이름과 설명  ·  약 30토큰</text>
+<rect x="16" y="111" width="276" height="26" rx="2" class="em"/>
+<text x="24" y="129" class="small" text-anchor="start">본문      릴리스 절차  ·  약 1,200토큰</text>
+<text x="171" y="168" class="small">본문 전달</text>
+<path d="M154 151v23" class="wire" marker-end="url(#arrow-11)"/>
+<rect x="100" y="175" width="109" height="33" rx="2" class="box"/>
+<text x="154.5" y="196.5" class="node-label" text-anchor="middle">LLM</text>
+<path d="M154 208v22" class="wire" marker-end="url(#arrow-11)"/>
+<rect x="10" y="231" width="289" height="39" rx="2" class="box"/>
+<text x="154.5" y="255.5" class="node-label" text-anchor="middle">pytest → python scripts/tag.py</text>
+</svg></div>
+      <figcaption>원문의 릴리스 예시다. 토큰 수는 이 스킬 파일의 예시값이다. <a class="original-figure" href="https://substack-post-media.s3.amazonaws.com/public/images/ba74c935-7b22-40ae-a8b3-0af2b73b627e_1456x904.png">Hermes 스킬 로딩 원문 도식</a></figcaption>
+    </figure>
+    <p>같은 유형의 실패를 다시 조사할 때 쓸 절차는 작업이 끝난 뒤에도 정리할 수 있다. 백그라운드 검토가 대화와 도구 기록을 읽고 스킬을 추가하거나 갱신할지 제안한다.</p>
+    <figure aria-labelledby="hermes-review">
+      <h3 id="hermes-review">답변 이후에 스킬을 검토하는 흐름</h3>
+      <div class="drawing variants"><div class="wide"><svg viewBox="0 0 700 318" role="img" aria-labelledby="drawing-12 description-12"><title id="drawing-12">최종 답변을 경계로 갈라지는 세 역할</title><desc id="description-12">왼쪽에서는 주 세션이 도구를 쓰고 답변한다. 오른쪽에서는 검토 에이전트가 도구로 파일을 쓰고 다음 세션에서 그 절차를 불러온다.</desc><defs><marker id="arrow-12" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>
+<text x="108" y="23" class="head" text-anchor="start">답변을 보내기까지</text>
+<text x="368" y="23" class="head" text-anchor="start">답변을 보낸 뒤</text>
+<path d="M347 32V257" class="dash"/>
+<text x="6" y="83" class="small" text-anchor="start">주 세션</text>
+<path d="M102 99H685" class="dash"/>
+<text x="6" y="149" class="small" text-anchor="start">도구</text>
+<path d="M102 165H685" class="dash"/>
+<text x="6" y="215" class="small" text-anchor="start">백그라운드</text>
+<path d="M102 231H685" class="dash"/>
+<rect x="105" y="58" width="70" height="34" rx="2" class="box"/>
+<text x="140.0" y="80" class="node-label" text-anchor="middle">LLM</text>
+<rect x="112" y="124" width="114" height="34" rx="2" class="box"/>
+<text x="169.0" y="146" class="node-label" text-anchor="middle">10회 이상 호출</text>
+<rect x="234" y="58" width="104" height="34" rx="2" class="em"/>
+<text x="286.0" y="80" class="node-label" text-anchor="middle">최종 답변</text>
+<path d="M140 92V124" class="wire" marker-end="url(#arrow-12)"/>
+<path d="M226 141H286V92" class="wire" marker-end="url(#arrow-12)"/>
+<text x="236" y="45" class="emtext" text-anchor="start">사용자에게 전달</text>
+<rect x="364" y="190" width="114" height="34" rx="2" class="box"/>
+<text x="421.0" y="212" class="node-label" text-anchor="middle">검토 에이전트</text>
+<rect x="477" y="124" width="157" height="34" rx="2" class="box"/>
+<text x="555.5" y="146" class="node-label" text-anchor="middle">skill_manage()</text>
+<rect x="509" y="190" width="177" height="34" rx="2" class="em"/>
+<text x="597.5" y="212" class="node-label" text-anchor="middle">auth-fix/SKILL.md</text>
+<path d="M338 75H350V207H364" class="wire" marker-end="url(#arrow-12)"/>
+<path d="M421 190V141H477" class="wire" marker-end="url(#arrow-12)"/>
+<path d="M557 158V190" class="wire" marker-end="url(#arrow-12)"/>
+<path d="M598 224V277H155V263" class="hot" marker-end="url(#arrow-12)"/>
+<text x="155" y="257" class="emtext" text-anchor="middle">다음 세션</text>
+<text x="308" y="302" class="small" text-anchor="start">저장한 절차를 다시 읽음</text>
+</svg></div><div class="narrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 436" role="img" aria-labelledby="drawing-13 description-13"><title id="drawing-13">사용자 응답 전후의 스킬 검토</title><desc id="description-13">최종 답변을 보낸 뒤 백그라운드 검토가 스킬 관리 도구를 통해 다음 세션용 파일을 쓴다.</desc><defs><marker id="arrow-13" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>
+<text x="8" y="23" class="eyebrow" text-anchor="start">실행 위치</text>
+<text x="92" y="23" class="eyebrow" text-anchor="start">작업 순서</text>
+<text x="8" y="63" class="small" text-anchor="start">주 세션</text>
+<rect x="92" y="40" width="206" height="35" rx="2" class="box"/>
+<text x="195.0" y="62.5" class="node-label" text-anchor="middle">모델이 테스트를 조사</text>
+<path d="M195.0 75V92" class="wire" marker-end="url(#arrow-13)"/>
+<text x="8" y="115" class="small" text-anchor="start">도구</text>
+<rect x="92" y="92" width="206" height="35" rx="2" class="box"/>
+<text x="195.0" y="114.5" class="node-label" text-anchor="middle">도구 호출 10회 이상</text>
+<path d="M195.0 127V144" class="wire" marker-end="url(#arrow-13)"/>
+<text x="8" y="167" class="small" text-anchor="start">주 세션</text>
+<rect x="92" y="144" width="206" height="35" rx="2" class="em"/>
+<text x="195.0" y="166.5" class="node-label" text-anchor="middle">최종 답변 전달</text>
+<path d="M195.0 179V232" class="wire" marker-end="url(#arrow-13)"/>
+<text x="8" y="255" class="small" text-anchor="start">백그라운드</text>
+<rect x="92" y="232" width="206" height="35" rx="2" class="box"/>
+<text x="195.0" y="254.5" class="node-label" text-anchor="middle">검토 에이전트가 기록 읽기</text>
+<path d="M195.0 267V284" class="wire" marker-end="url(#arrow-13)"/>
+<text x="8" y="307" class="small" text-anchor="start">도구</text>
+<rect x="92" y="284" width="206" height="35" rx="2" class="box"/>
+<text x="195.0" y="306.5" class="node-label" text-anchor="middle">skill_manage()</text>
+<path d="M195.0 319V336" class="wire" marker-end="url(#arrow-13)"/>
+<text x="8" y="359" class="small" text-anchor="start">파일</text>
+<rect x="92" y="336" width="206" height="35" rx="2" class="box"/>
+<text x="195.0" y="358.5" class="node-label" text-anchor="middle">auth-fix/SKILL.md</text>
+<path d="M195.0 371V388" class="wire" marker-end="url(#arrow-13)"/>
+<text x="8" y="411" class="small" text-anchor="start">다음 세션</text>
+<rect x="92" y="388" width="206" height="35" rx="2" class="box"/>
+<text x="195.0" y="410.5" class="node-label" text-anchor="middle">스킬에서 pytest 절차 읽기</text>
+<path d="M5 204H304" class="dash"/>
+<rect x="5" y="190" width="146" height="25" rx="2" class="paper"/>
+<text x="8" y="208" class="emtext" text-anchor="start">사용자 응답 완료</text>
+</svg></div></div>
+      <figcaption>원문의 사후 검토 예시다. 호출 횟수는 예시에 해당하며 실제 검토와 스킬 쓰기는 설정에 따른다. <a class="original-figure" href="https://substack-post-media.s3.amazonaws.com/public/images/2b2f282a-8ea6-4a9c-bde7-d13385f8100a_1456x696.png">Hermes 작업 후 검토 원문 도식</a></figcaption>
+    </figure>
+    <p class="source-links">
+      <a href="https://github.com/NousResearch/hermes-agent/blob/0e427d788d253630d38a3a51cd76849e73cd6925/website/docs/user-guide/features/memory.md">Hermes의 지속 메모리</a>
+      <a href="https://github.com/NousResearch/hermes-agent/blob/0e427d788d253630d38a3a51cd76849e73cd6925/website/docs/user-guide/features/skills.md">스킬 로딩과 생성</a>
+    </p>
+  </section>
+
+  <section id="openclaw" aria-labelledby="openclaw-title">
+    <h2 id="openclaw-title"><span>OpenClaw <span class="section-topic">채팅을 나누고 정해진 시간에 점검하기</span></span><code>v2026.10.3</code></h2>
+    <p>테스트 결과를 개인 메시지로 묻다가 팀 채널에서도 질문하면 두 대화는 어디에 남을까? 여러 채팅 앱에서 메시지가 들어오면 OpenClaw의 게이트웨이가 어느 세션에서 답할지 정한다. 기본 설정에서는 개인 대화를 주 세션에 모으고 그룹 대화는 그룹별로 나눈다.</p>
+    <figure aria-labelledby="openclaw-routing">
+      <h3 id="openclaw-routing">개인 메시지와 그룹 메시지가 가는 곳</h3>
+      <div class="drawing variants"><div class="wide"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 417" role="img" aria-labelledby="drawing-14 description-14"><title id="drawing-14">채널에서 세션으로 가는 경로</title><desc id="description-14">여러 개인 DM은 주 세션으로, 그룹은 그룹별 세션으로 연결된다. 개인 메모리는 개인 쪽에서만 읽는다.</desc><defs><marker id="arrow-14" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>
+<rect x="2.0" y="32" width="164.5" height="34" rx="2" class="box"/>
+<text x="84.25" y="54.0" class="channel-label" text-anchor="middle">Telegram</text>
+<text x="84.25" y="84" class="small" text-anchor="middle">DM</text>
+<path d="M84.25 91v17" class="wire"/>
+<rect x="172.5" y="32" width="164.5" height="34" rx="2" class="box"/>
+<text x="254.75" y="54.0" class="channel-label" text-anchor="middle">WhatsApp</text>
+<text x="254.75" y="84" class="small" text-anchor="middle">DM</text>
+<path d="M254.75 91v17" class="wire"/>
+<rect x="343.0" y="32" width="164.5" height="34" rx="2" class="box"/>
+<text x="425.25" y="54.0" class="node-label" text-anchor="middle">Slack</text>
+<text x="425.25" y="84" class="small" text-anchor="middle">DM</text>
+<path d="M425.25 91v17" class="wire"/>
+<rect x="513.5" y="32" width="164.5" height="34" rx="2" class="box"/>
+<text x="595.75" y="54.0" class="node-label" text-anchor="middle">팀 그룹</text>
+<text x="595.75" y="84" class="small" text-anchor="middle">그룹</text>
+<path d="M595.75 91v17" class="wire"/>
+<path d="M84.25 108H425.25" class="wire"/>
+<path d="M254.75 108v20" class="wire" marker-end="url(#arrow-14)"/>
+<path d="M595.75 108v20" class="wire" marker-end="url(#arrow-14)"/>
+<rect x="4" y="129" width="672" height="42" rx="2" class="box"/>
+<text x="340.0" y="155.0" class="node-label" text-anchor="middle">게이트웨이  ·  대화 출처로 분기</text>
+<path d="M176.8 171v32" class="wire" marker-end="url(#arrow-14)"/>
+<path d="M510.0 171v32" class="wire" marker-end="url(#arrow-14)"/>
+<rect x="4" y="204" width="332.0" height="112" rx="2" class="frame"/>
+<text x="170.0" y="227" class="head" text-anchor="middle">개인 주 세션</text>
+<rect x="11" y="239" width="318.0" height="34" rx="2" class="box"/>
+<text x="170.0" y="261.0" class="node-label" text-anchor="middle">LLM</text>
+<rect x="344.0" y="204" width="332.0" height="112" rx="2" class="frame"/>
+<text x="510.0" y="227" class="head" text-anchor="middle">그룹별 세션</text>
+<rect x="351.0" y="239" width="318.0" height="34" rx="2" class="box"/>
+<text x="510.0" y="261.0" class="node-label" text-anchor="middle">LLM</text>
+<text x="510.0" y="337" class="small" text-anchor="middle">그룹마다 독립</text>
+<path d="M170.0 347V316" class="hot" marker-end="url(#arrow-14)"/>
+<rect x="4" y="348" width="332.0" height="34" rx="2" class="em"/>
+<text x="170.0" y="370.0" class="node-label" text-anchor="middle">MEMORY.md</text>
+<text x="6" y="403" class="small" text-anchor="start">개인 설정   pytest 선호 / 시간대 CET</text>
+<text x="170.0" y="305" class="small" text-anchor="middle">메모리 / 도구 / 계획</text><text x="510.0" y="305" class="small" text-anchor="middle">메모리 / 도구 / 계획</text></svg></div><div class="narrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 417" role="img" aria-labelledby="drawing-15 description-15"><title id="drawing-15">채널에서 세션으로 가는 경로</title><desc id="description-15">여러 개인 DM은 주 세션으로, 그룹은 그룹별 세션으로 연결된다. 개인 메모리는 개인 쪽에서만 읽는다.</desc><defs><marker id="arrow-15" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>
+<rect x="2.0" y="32" width="72.0" height="34" rx="2" class="box"/>
+<text x="38.0" y="54.0" class="channel-label" text-anchor="middle">Telegram</text>
+<text x="38.0" y="84" class="small" text-anchor="middle">DM</text>
+<path d="M38.0 91v17" class="wire"/>
+<rect x="80.0" y="32" width="72.0" height="34" rx="2" class="box"/>
+<text x="116.0" y="54.0" class="channel-label" text-anchor="middle">WhatsApp</text>
+<text x="116.0" y="84" class="small" text-anchor="middle">DM</text>
+<path d="M116.0 91v17" class="wire"/>
+<rect x="158.0" y="32" width="72.0" height="34" rx="2" class="box"/>
+<text x="194.0" y="54.0" class="node-label" text-anchor="middle">Slack</text>
+<text x="194.0" y="84" class="small" text-anchor="middle">DM</text>
+<path d="M194.0 91v17" class="wire"/>
+<rect x="236.0" y="32" width="72.0" height="34" rx="2" class="box"/>
+<text x="272.0" y="54.0" class="node-label" text-anchor="middle">팀 그룹</text>
+<text x="272.0" y="84" class="small" text-anchor="middle">그룹</text>
+<path d="M272.0 91v17" class="wire"/>
+<path d="M38.0 108H194.0" class="wire"/>
+<path d="M116.0 108v20" class="wire" marker-end="url(#arrow-15)"/>
+<path d="M272.0 108v20" class="wire" marker-end="url(#arrow-15)"/>
+<rect x="4" y="129" width="302" height="42" rx="2" class="box"/>
+<text x="155.0" y="155.0" class="node-label" text-anchor="middle">게이트웨이  ·  대화 출처로 분기</text>
+<path d="M80.60000000000001 171v32" class="wire" marker-end="url(#arrow-15)"/>
+<path d="M232.5 171v32" class="wire" marker-end="url(#arrow-15)"/>
+<rect x="4" y="204" width="147.0" height="112" rx="2" class="frame"/>
+<text x="77.5" y="227" class="head" text-anchor="middle">개인 주 세션</text>
+<rect x="11" y="239" width="133.0" height="34" rx="2" class="box"/>
+<text x="77.5" y="261.0" class="node-label" text-anchor="middle">LLM</text>
+<rect x="159.0" y="204" width="147.0" height="112" rx="2" class="frame"/>
+<text x="232.5" y="227" class="head" text-anchor="middle">그룹별 세션</text>
+<rect x="166.0" y="239" width="133.0" height="34" rx="2" class="box"/>
+<text x="232.5" y="261.0" class="node-label" text-anchor="middle">LLM</text>
+<text x="232.5" y="337" class="small" text-anchor="middle">그룹마다 독립</text>
+<path d="M77.5 347V316" class="hot" marker-end="url(#arrow-15)"/>
+<rect x="4" y="348" width="147.0" height="34" rx="2" class="em"/>
+<text x="77.5" y="370.0" class="node-label" text-anchor="middle">MEMORY.md</text>
+<text x="6" y="403" class="small" text-anchor="start">개인 설정   pytest 선호 / 시간대 CET</text>
+<text x="77.5" y="305" class="small" text-anchor="middle">메모리 / 도구 / 계획</text><text x="232.5" y="305" class="small" text-anchor="middle">메모리 / 도구 / 계획</text></svg></div></div>
+      <figcaption>원문의 채널 예시다. 개인 대화를 어느 범위로 묶을지는 세션 설정에 따른다. <a class="original-figure" href="https://substack-post-media.s3.amazonaws.com/public/images/3aa86d87-f3a9-4534-b755-741412651974_1456x712.png">OpenClaw 채널 분기 원문 도식</a></figcaption>
+    </figure>
+    <p>하트비트를 켜면 새 메시지가 없어도 정해진 간격에 모델을 불러 점검한다. 아래 예시에서는 오전 8시의 이메일 요약과 이후의 점검이 각각 실행된다.</p>
+    <figure aria-labelledby="openclaw-tick">
+      <h3 id="openclaw-tick">오전 요약과 30분 간격의 메일 점검</h3>
+      <div class="drawing variants"><div class="wide"><svg viewBox="0 0 700 322" role="img" aria-labelledby="clock-title clock-desc">
+<title id="clock-title">예약된 요약과 알림이 필요한 점검</title>
+<desc id="clock-desc">08시 Cron이 예약 요약을 보낸다. 30분마다 점검할 때 08시 30분과 09시에는 작은 파형으로 표시한 무응답, 09시 30분에는 큰 봉우리로 표시한 긴급 메일 알림이 발생한다.</desc>
+<text x="10" y="24" class="head" text-anchor="start">HEARTBEAT.md</text>
+<text x="10" y="47" class="small" text-anchor="start">긴급 메일에 표시하고 일상 메일은 넘긴다.</text>
+<rect x="10" y="65" width="680" height="36" rx="2" class="box"/>
+<text x="21" y="89" class="head" text-anchor="start">08:00   Cron</text>
+<text x="146" y="89" class="small" text-anchor="start">예약 요약 발송</text>
+<text x="10" y="137" class="head" text-anchor="start">하트비트</text>
+<text x="87" y="137" class="small" text-anchor="start">30분마다 메일 점검</text>
+<rect x="10" y="212" width="680" height="30" rx="2" fill="#e2e0d9"/>
+<text x="13" y="202" class="small" text-anchor="start">평시 점검</text>
+<path d="M12 235H100l7 -3 3 -9 4 12H325l7 -3 3 -9 4 12H557L569 164L579 235H688" fill="none" stroke="#24231f" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="569" cy="164" r="4.5" class="em"/>
+<path d="M110 244v8" class="wire"/>
+<text x="110" y="274" class="mono" text-anchor="middle">08:30</text>
+<text x="110" y="299" class="small" text-anchor="middle">NO_REPLY</text>
+<path d="M335 244v8" class="wire"/>
+<text x="335" y="274" class="mono" text-anchor="middle">09:00</text>
+<text x="335" y="299" class="small" text-anchor="middle">NO_REPLY</text>
+<path d="M569 244v8" class="wire"/>
+<text x="569" y="274" class="mono" text-anchor="middle">09:30</text>
+<text x="569" y="299" class="emtext" text-anchor="middle">긴급 메일 알림</text>
+</svg></div><div class="narrow"><svg viewBox="0 0 310 334" role="img" aria-labelledby="drawing-16 description-16">
+<title id="drawing-16">예약된 요약과 알림이 필요한 점검</title>
+<desc id="description-16">08시 Cron이 예약 요약을 보낸다. 30분마다 점검할 때 08시 30분과 09시에는 작은 파형으로 표시한 무응답, 09시 30분에는 큰 봉우리로 표시한 긴급 메일 알림이 발생한다.</desc>
+<text x="10" y="24" class="head" text-anchor="start">HEARTBEAT.md</text>
+<text x="10" y="47" class="small" text-anchor="start">긴급 메일에 표시하고 일상 메일은 넘긴다.</text>
+<rect x="10" y="65" width="290" height="36" rx="2" class="box"/>
+<text x="21" y="89" class="head" text-anchor="start">08:00   Cron</text>
+<text x="146" y="89" class="small" text-anchor="start">예약 요약 발송</text>
+<text x="10" y="137" class="head" text-anchor="start">하트비트</text>
+<text x="87" y="137" class="small" text-anchor="start">30분마다 메일 점검</text>
+<rect x="10" y="212" width="290" height="30" rx="2" fill="#e2e0d9"/>
+<text x="13" y="202" class="small" text-anchor="start">평시 점검</text>
+<path d="M12 235H41l7 -3 3 -9 4 12H138l7 -3 3 -9 4 12H234L246 164L256 235H298" fill="none" stroke="#24231f" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="246" cy="164" r="4.5" class="em"/>
+<path d="M51 244v8" class="wire"/>
+<text x="51" y="274" class="mono" text-anchor="middle">08:30</text>
+<text x="51" y="299" class="small" text-anchor="middle">NO_REPLY</text>
+<path d="M148 244v8" class="wire"/>
+<text x="148" y="274" class="mono" text-anchor="middle">09:00</text>
+<text x="148" y="299" class="small" text-anchor="middle">NO_REPLY</text>
+<path d="M246 244v8" class="wire"/>
+<text x="246" y="274" class="mono" text-anchor="middle">09:30</text>
+<text x="246" y="299" class="emtext" text-anchor="middle">긴급 메일 알림</text>
+</svg></div></div>
+      <figcaption>원문의 시간표 예시다. 파형은 점검 결과를 구별하기 위해 그렸다. Cron 예약과 하트비트 주기는 각각 설정한다. <a class="original-figure" href="https://substack-post-media.s3.amazonaws.com/public/images/fc047a85-a2ba-4f6c-9f7f-fae10b7157a7_1456x716.png">OpenClaw 하트비트 원문 도식</a></figcaption>
+    </figure>
+    <p class="figure-note">원문 그림은 점검 지시를 <code>HEARTBEAT.md</code>로 표시한다. 원문에서 연결한 구현 문서에는 이 파일을 데이터베이스의 점검 메모로 옮기는 절차가 있다.</p>
+    <figure aria-labelledby="openclaw-flush">
+      <h3 id="openclaw-flush">대화를 압축하기 전에 남기는 메모</h3>
+      <div class="drawing duo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 273" role="img" aria-labelledby="drawing-17 description-17"><title id="drawing-17">24턴과 48턴에서의 압축</title><desc id="description-17">두 번 모두 180k 시점에 메모를 먼저 쓰고 약 20k로 압축한다.</desc><defs><marker id="arrow-17" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>
+<text x="9" y="22" class="head" text-anchor="start">모델 입력  /  천 토큰(k)</text>
+<path d="M49 45V207H299" class="wire"/>
+<path d="M49 46H299 M49 63H299 M49 190H299" class="dash"/>
+<text x="44" y="46" class="small" text-anchor="end">200k</text>
+<text x="44" y="67" class="small" text-anchor="end">180k</text>
+<text x="44" y="195" class="small" text-anchor="end">20k</text>
+<text x="44" y="215" class="small" text-anchor="end">0</text>
+<path d="M50 200L151 63V190L255 63V190L290 151" class="seriesline"/>
+<path d="M151 63L170 37" class="dash"/>
+<text x="50" y="230" class="small" text-anchor="middle">1</text>
+<text x="151" y="230" class="small" text-anchor="middle">24</text>
+<rect x="148" y="60" width="6" height="6" rx="2" class="accentfill"/>
+<rect x="148" y="187" width="6" height="6" rx="2" class="em"/>
+<text x="255" y="230" class="small" text-anchor="middle">48</text>
+<rect x="252" y="60" width="6" height="6" rx="2" class="accentfill"/>
+<rect x="252" y="187" width="6" height="6" rx="2" class="em"/>
+<text x="293" y="231" class="small" text-anchor="start">턴</text>
+<text x="11" y="260" class="small" text-anchor="start">200k 한도   /   압축 후 약 20k</text>
+</svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 273" role="img" aria-labelledby="drawing-18 description-18"><title id="drawing-18">두 저장 시점과 날짜별 메모</title><desc id="description-18">모델을 별도로 호출해 오래 남길 사실을 날짜 파일에 적는다.</desc><defs><marker id="arrow-18" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>
+<text x="10" y="22" class="head" text-anchor="start">180k에 남기는 기록</text>
+<rect x="9" y="48" width="134" height="35" rx="2" class="box"/>
+<text x="76.0" y="70.5" class="node-label" text-anchor="middle">24턴  ·  180k</text>
+<rect x="168" y="48" width="134" height="35" rx="2" class="box"/>
+<text x="235.0" y="70.5" class="node-label" text-anchor="middle">48턴  ·  180k</text>
+<path d="M76 83V101H155 M235 83V101H155" class="hot"/>
+<path d="M155 101v22" class="hot" marker-end="url(#arrow-18)"/>
+<rect x="38" y="124" width="234" height="37" rx="2" class="em"/>
+<text x="155.0" y="147.5" class="node-label" text-anchor="middle">압축 전 메모 쓰기</text>
+<path d="M155 161v20" class="wire" marker-end="url(#arrow-18)"/>
+<rect x="8" y="182" width="294" height="79" rx="2" class="frame"/>
+<text x="19" y="204" class="mono" text-anchor="start">memory/2026-10-14.md</text>
+<text x="19" y="228" class="small" text-anchor="start">pytest를 선호함</text>
+<text x="19" y="250" class="small" text-anchor="start">비행기 출발 14:00</text>
+</svg></div>
+      <figcaption>턴과 토큰 수는 원문에서 가정한 값이다. 우상향 점선은 압축을 생략한 경로다. 실제 저장 시점과 대상은 모델과 메모리 설정에 따른다. <a class="original-figure" href="https://substack-post-media.s3.amazonaws.com/public/images/a366b4e7-b1af-4b3f-8cdf-cae203ce557f_1456x708.png">OpenClaw 압축 전 기록 원문 도식</a></figcaption>
+    </figure>
+    <p>메모를 찾을 때는 의미가 가까운 내용을 고르는 벡터 검색과 키워드를 찾는 BM25를 함께 쓸 수 있다. Dreaming은 날짜별 기록에서 오래 쓸 내용을 골라 <code>MEMORY.md</code>에 반영한다.</p>
+    <p class="source-links">
+      <a href="https://github.com/openclaw/openclaw/blob/a05ccb5b279d513b3248955fb79265d2dbd55c70/docs/concepts/session.md">게이트웨이의 세션 선택</a>
+      <a href="https://github.com/openclaw/openclaw/blob/a05ccb5b279d513b3248955fb79265d2dbd55c70/docs/gateway/heartbeat.md">하트비트와 점검 메모</a>
+      <a href="https://github.com/openclaw/openclaw/blob/a05ccb5b279d513b3248955fb79265d2dbd55c70/docs/concepts/memory.md#automatic-memory-flush">압축 전 메모리 기록</a>
+    </p>
+  </section>
+
+  <section id="compare" aria-labelledby="compare-title">
+    <h2 id="compare-title">한눈에 비교</h2>
+    <p><strong>컨텍스트</strong>는 이번 호출에서 모델이 읽는 입력이다. <strong>세션</strong>은 이어서 열 수 있는 작업 기록이다. 새 작업에 쓸 사실과 절차는 기억 파일이나 스킬에 남기도 한다.</p>
+    <figure aria-labelledby="compare-memory">
+      <h3 id="compare-memory">어디에 저장하고 어떻게 다시 꺼낼까?</h3>
+      <table class="comparison" role="table" aria-label="하네스별 세션 저장소와 지속 파일, 이후 기록 활용">
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">하네스</th><th scope="col" role="columnheader">세션 저장소</th><th scope="col" role="columnheader">오래 남는 파일</th><th scope="col" role="columnheader">다른 세션이나 화면에서 다시 쓰기</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row"><th scope="row" role="rowheader">TinyAgent</th><td role="cell"><span class="phone-label" aria-hidden="true">세션 저장소</span><span>RAM의 메시지 목록</span></td><td role="cell"><span class="phone-label" aria-hidden="true">지속 파일</span><span>없음</span></td><td role="cell"><span class="phone-label" aria-hidden="true">이후 활용</span><span>없음. 종료하면 RAM 기록 소실</span></td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Pi</th><td role="cell"><span class="phone-label" aria-hidden="true">세션 저장소</span><span>분기 이력을 담은 <code>session.jsonl</code></span></td><td role="cell"><span class="phone-label" aria-hidden="true">지속 파일</span><span>사용자가 작성한 <code>AGENTS.md</code></span></td><td role="cell"><span class="phone-label" aria-hidden="true">이후 활용</span><span>이전 세션이나 <code>/tree</code>의 분기 선택</span></td></tr>
+          <tr role="row"><th scope="row" role="rowheader">OpenCode</th><td role="cell"><span class="phone-label" aria-hidden="true">세션 저장소</span><span><code>opencode.db</code>의 SQLite 이벤트</span></td><td role="cell"><span class="phone-label" aria-hidden="true">지속 파일</span><span>사용자가 작성한 <code>AGENTS.md</code></span></td><td role="cell"><span class="phone-label" aria-hidden="true">이후 활용</span><span>터미널, 웹, 데스크톱이 같은 서버 세션을 엶</span></td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Hermes</th><td role="cell"><span class="phone-label" aria-hidden="true">세션 저장소</span><span><code>state.db</code>의 SQLite 세션</span></td><td role="cell"><span class="phone-label" aria-hidden="true">지속 파일</span><span><code>USER.md</code>, <code>MEMORY.md</code>, <code>SKILL.md</code></span></td><td role="cell"><span class="phone-label" aria-hidden="true">이후 활용</span><span>기억을 다음 세션에 넣고 관련 스킬을 열어 씀</span></td></tr>
+          <tr role="row"><th scope="row" role="rowheader">OpenClaw</th><td role="cell"><span class="phone-label" aria-hidden="true">세션 저장소</span><span>SQLite 세션, 압축 전 메모리 기록</span></td><td role="cell"><span class="phone-label" aria-hidden="true">지속 파일</span><span>날짜별 메모와 <code>MEMORY.md</code></span></td><td role="cell"><span class="phone-label" aria-hidden="true">이후 활용</span><span>벡터와 BM25로 검색하고 Dreaming으로 장기 메모리 정리</span></td></tr>
+        </tbody>
+      </table>
+      <figcaption>원문이 비교한 버전의 저장소와 파일을 기준으로 정리했다. <a class="original-figure" href="https://substack-post-media.s3.amazonaws.com/public/images/9257cb30-fe27-4b1f-9e4e-09b0c42d6907_1456x744.png">원문의 세션과 메모리 비교 도식</a></figcaption>
+    </figure>
+    <p>“42번째 줄에서 실패했다”는 사실은 다음 모델 호출의 입력이 될 수 있다. 터미널을 닫고도 그 줄부터 고치려면 세션 기록이 남아야 한다. 새 프로젝트에서 같은 조사 절차를 쓰려면 그 절차를 저장하고 다시 읽는 경로까지 필요하다.</p>
+  </section>
+</div>
+</div>
+    </article>
+
+    <section class="comments-shell" aria-labelledby="comments-title">
+      <div class="comments-heading">
+        <p>Discussion / 01</p>
+        <h2 id="comments-title" data-post-copy="comments">댓글</h2>
+      </div>
+      <div class="giscus" id="giscus-comments"></div>
+    </section>
+
+    <a class="post-end" href="index.html#writing" data-post-copy="back">← 글 목록</a>
+  </main>
+<script id="post-data" type="application/json">{"id": "agent-harnesses-comparison", "number": 33, "date": "2026-12-01", "title": {"ko": "에이전트 하네스는 무슨 일을 할까? 테스트 실패 한 번으로 이해하기"}, "summary": {"ko": "TinyAgent에서 출발해 Pi, OpenCode, Hermes, OpenClaw가 모델 바깥에서 맡는 일을 도식으로 비교한다."}, "content": {"ko": "writing/agent-harnesses-comparison/body.ko.html"}, "tags": ["오늘의 공부", "AI 에이전트", "하네스"], "tagSeparator": " / ", "thumbnail": "assets/posts/agent-harnesses-comparison/harness-loop.svg"}</script>
+</body>
+</html>

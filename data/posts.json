@@ -1,5 +1,26 @@
 [
   {
+    "id": "agent-harnesses-comparison",
+    "number": 33,
+    "date": "2026-12-01",
+    "title": {
+      "ko": "에이전트 하네스는 무슨 일을 할까? 테스트 실패 한 번으로 이해하기"
+    },
+    "summary": {
+      "ko": "TinyAgent에서 출발해 Pi, OpenCode, Hermes, OpenClaw가 모델 바깥에서 맡는 일을 도식으로 비교한다."
+    },
+    "content": {
+      "ko": "posts/2026/agent-harnesses-comparison.ko.html"
+    },
+    "tags": [
+      "오늘의 공부",
+      "AI 에이전트",
+      "하네스"
+    ],
+    "tagSeparator": " / ",
+    "thumbnail": "assets/posts/agent-harnesses-comparison/harness-loop.svg"
+  },
+  {
     "id": "trojanmaxxing",
     "number": 32,
     "date": "2026-11-30",
