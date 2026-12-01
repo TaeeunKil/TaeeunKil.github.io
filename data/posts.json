@@ -1,5 +1,26 @@
 [
   {
+    "id": "ai-engineering-portfolio",
+    "number": 34,
+    "date": "2026-12-01",
+    "title": {
+      "ko": "AI와 일할 때 내 기여는 어디에 남을까"
+    },
+    "summary": {
+      "ko": "인터비즈 글과 Kiriti Badam의 인터뷰를 바탕으로 AI 프로젝트에서 내 기여를 설명할 기록을 정리했다."
+    },
+    "content": {
+      "ko": "posts/2026/ai-engineering-portfolio.ko.html"
+    },
+    "tags": [
+      "오늘의 공부",
+      "AI 개발",
+      "포트폴리오"
+    ],
+    "tagSeparator": " / ",
+    "thumbnail": "assets/posts/ai-engineering-portfolio/interview-01m37s.jpg"
+  },
+  {
     "id": "agent-harnesses-comparison",
     "number": 33,
     "date": "2026-12-01",

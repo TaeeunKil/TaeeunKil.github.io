@@ -1,0 +1,166 @@
+html[data-post-id="ai-engineering-portfolio"] .post-header h1 {
+  max-width: none;
+  margin-bottom: clamp(1.15rem, 2.5vw, 2rem);
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1.07;
+  text-wrap: balance;
+}
+
+html[data-post-id="ai-engineering-portfolio"] .post-body {
+  margin-top: clamp(1.6rem, 3.5vw, 3rem);
+}
+
+html[data-post-id="ai-engineering-portfolio"] .post-summary { word-break: keep-all; }
+
+.ai-portfolio {
+  max-width: 42rem;
+  margin-inline: auto;
+  font-size: clamp(1rem, 0.95rem + 0.24vw, 1.125rem);
+  line-height: 1.75;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.ai-portfolio :is(h2, h3, p, figure, dl, dd) { margin: 0; }
+
+.ai-portfolio h2 {
+  font-size: clamp(1.35rem, 3.6vw, 1.8rem);
+  line-height: 1.28;
+  text-wrap: pretty;
+}
+
+.ai-portfolio > section { margin-top: clamp(2.25rem, 4.5vw, 3rem); }
+
+.ai-portfolio .intro p + p,
+.ai-portfolio section > p { margin-top: 0.75rem; }
+
+.ai-portfolio section > h3 {
+  margin-top: 1.55rem;
+  font-size: clamp(1.1rem, 2.7vw, 1.3rem);
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+}
+
+.ai-portfolio .interview-photo { margin-top: 1rem; }
+
+.ai-portfolio .interview-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.4rem;
+}
+
+.ai-portfolio figcaption {
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.ai-portfolio .interview-photo figcaption,
+.ai-portfolio .example figcaption { margin-top: 0.45rem; }
+
+.ai-portfolio .assessment-list {
+  margin-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+.ai-portfolio .assessment-list > div {
+  display: grid;
+  grid-template-columns: minmax(7.25rem, 1fr) minmax(0, 3fr);
+  gap: 0.15rem 0.85rem;
+  padding-block: 0.65rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.ai-portfolio .assessment-list dt { font-weight: 600; }
+
+.ai-portfolio .example { margin-top: 1.05rem; }
+
+.ai-portfolio .example dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.1rem;
+  border-block: 1px solid var(--line);
+}
+
+.ai-portfolio .example dl > div { padding-block: 0.85rem; }
+
+.ai-portfolio .example .question {
+  grid-column: 1 / -1;
+  border-bottom: 1px solid var(--line);
+}
+
+.ai-portfolio .example dt {
+  margin-bottom: 0.2rem;
+  color: var(--muted);
+  font-size: 0.87rem;
+  font-weight: 600;
+}
+
+.ai-portfolio .example .question dd { font-weight: 600; }
+.ai-portfolio .example .criteria dt { color: var(--accent-text); }
+
+.ai-portfolio .study {
+  --study-columns: 50.1fr 25.8fr 24.1fr;
+  margin-top: 1.05rem;
+  padding-block: 0.75rem;
+  border-block: 1px solid var(--line);
+}
+
+.ai-portfolio .study-bar,
+.ai-portfolio .study dl {
+  display: grid;
+  grid-template-columns: var(--study-columns);
+}
+
+.ai-portfolio .study-bar {
+  height: 0.65rem;
+  margin-block: 0.65rem;
+}
+
+.ai-portfolio .study-bar span:first-child { background: var(--accent-text); }
+.ai-portfolio .study-bar span:nth-child(2) { background: #77756d; }
+.ai-portfolio .study-bar span:last-child { background: var(--line); }
+.ai-portfolio .study-bar span + span { border-left: 1px solid var(--background); }
+
+.ai-portfolio .study dt {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.ai-portfolio .study dd {
+  font-size: 1.12rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-portfolio .references {
+  margin-top: clamp(2.75rem, 6vw, 4rem);
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.ai-portfolio .references h2 { font-size: 1.2rem; }
+.ai-portfolio .reference-list { margin-top: 0.85rem; }
+.ai-portfolio .reference-list > div + div { margin-top: 0.65rem; }
+.ai-portfolio .reference-list dt,
+.ai-portfolio summary { font-weight: 600; }
+.ai-portfolio .reference-list dd { display: flex; flex-wrap: wrap; gap: 0.15rem 1rem; }
+.ai-portfolio .references a { color: var(--muted); }
+.ai-portfolio a:hover { color: var(--accent-text); }
+
+.ai-portfolio .video-chapters { margin-top: 0.7rem; }
+.ai-portfolio summary { padding-block: 0.65rem; cursor: pointer; }
+.ai-portfolio summary:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.ai-portfolio .video-chapters ul { margin: 0 0 0.5rem; padding-inline-start: 1.2rem; }
+.ai-portfolio .video-chapters li { margin: 0.3rem 0 0; }
+
+@media (max-width: 35rem) {
+  .ai-portfolio .assessment-list > div,
+  .ai-portfolio .example dl { grid-template-columns: 1fr; }
+  .ai-portfolio .example dl > div + div { border-top: 1px solid var(--line); }
+  .ai-portfolio .example .question { border-bottom: 0; }
+}
