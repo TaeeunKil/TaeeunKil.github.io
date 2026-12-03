@@ -1,5 +1,26 @@
 [
   {
+    "id": "amazon-ergo",
+    "number": 35,
+    "date": "2026-12-03",
+    "title": {
+      "ko": "Amazon Ergo는 얼마나 빠르고 어디서 돌릴 수 있을까?"
+    },
+    "summary": {
+      "ko": "Amazon의 코딩 평가 결과와 Bedrock 요금을 보고 직접 실행에 필요한 GPU와 메모리를 살폈다."
+    },
+    "content": {
+      "ko": "posts/2026/amazon-ergo.ko.html"
+    },
+    "tags": [
+      "오늘의 공부",
+      "AI 에이전트",
+      "LLM"
+    ],
+    "tagSeparator": " / ",
+    "thumbnail": "https://huggingface.co/Amazon-FMR/Ergo/resolve/368c86648a928e769539f3f720a42aa85450d1eb/assets/benchmarks.png"
+  },
+  {
     "id": "ai-engineering-portfolio",
     "number": 34,
     "date": "2026-12-01",

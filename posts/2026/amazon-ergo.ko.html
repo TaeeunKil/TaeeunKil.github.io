@@ -1,0 +1,116 @@
+<link rel="stylesheet" href="assets/posts/amazon-ergo/article.css">
+<div class="amazon-ergo">
+  <p>긱뉴스에서 Amazon이 코딩 에이전트용 모델 Ergo의 가중치를 공개했다는 글을 읽었다. Amazon은 Bedrock에서 초당 400토큰 이상을 생성한다고 했다. 공식 가중치를 내려받으려면 가장 작은 버전도 626GB다. 과제 하나를 끝내는 데 얼마나 걸렸는지 궁금해서 평가 결과를 찾아보고 직접 돌릴 때 필요한 장비도 확인했다.</p>
+
+  <section aria-labelledby="model-title">
+    <h2 id="model-title">가중치 1.1조 개와 토큰당 550억 개</h2>
+    <p>Amazon Frontier Model Research가 2026년 12월 1일 발표한 Ergo는 여러 단계에 걸쳐 코드와 파일을 다루는 작업을 겨냥했다. 모델의 입출력은 텍스트다. 파일을 읽고 테스트를 실행하는 일은 모델과 연결한 하네스가 맡는다.</p>
+    <p>Ergo는 전문가 혼합(MoE) 구조를 쓴다. MoE 층마다 토큰에 따라 고르는 전문가 256개와 항상 쓰는 공용 전문가 1개가 있다. 토큰 하나가 들어오면 256개 중 8개를 골라 공용 전문가와 함께 쓴다. 이렇게 한 토큰의 계산에 참여하는 파라미터가 약 550억 개다. 다음 토큰에서 다른 전문가를 고를 수 있어서 모델을 띄우려면 전체 1.1조 개의 가중치에 접근할 수 있어야 한다.</p>
+    <p>입력과 출력을 합쳐 1,048,576토큰까지 처리한다. 그중 출력에 쓸 수 있는 상한은 131,072토큰이다. 64개 어텐션 층 중 48개는 최근 512토큰을 읽고 16개는 전체 범위를 본다. 전체를 보는 층이 적으면 긴 요청에서 이전 토큰의 중간값을 담는 KV 캐시도 작아진다.</p>
+    <details>
+      <summary>학습 효율 19.6배가 나온 조건</summary>
+      <p>Amazon은 AWS GPU 클러스터에서 Ergo를 사전 학습하고 사후 학습에는 Trainium을 포함한 여러 가속기를 썼다고 밝혔다. 사전 학습의 유효 처리율(goodput)은 96%였다.</p>
+      <p>같은 손실 값에 도달하는 데 필요한 학습 연산량을 비교했을 때 Ergo 기본 모델의 효율은 Kimi K2 Base 대비 코드에서 19.6배, 문서에서 5.9배였다고 한다. 기준은 바이트당 로그 손실(NPB)이다. 두 평가 데이터셋은 공개하지 않았고 Ergo 학습 데이터와 겹치는 항목을 제거했다고 설명한다. <a href="https://www.aboutamazon.com/amazon-ergo#ergo2-compute-h">Amazon 학습 결과</a></p>
+    </details>
+  </section>
+
+  <section aria-labelledby="bench-title">
+    <h2 id="bench-title">코딩 평가 7개 중 3개는 Amazon 내부 과제였다</h2>
+    <p>Amazon이 발표한 코딩 평가 일곱 항목에는 공개 평가 4개와 내부 FMR-Bench 3개가 들어 있다. 비교에 포함된 미국 공개 가중치 모델 중에서는 Ergo가 전 항목 1위였다. 미국 밖 모델까지 포함하면 네 항목에서 1위였다. <a href="https://aws.amazon.com/products/ergo/">AWS의 비교 범위</a></p>
+    <p>Amazon은 소매와 칩 설계 등 실제 업무에서 내부 평가 과제를 뽑고 이를 학습에서 제외했다. 내부 평가 중 AI SWE에서 Ergo는 65.4점을 받았다. 같은 표의 GPT-5.5는 55.3점, GPT-6 Astra는 80.8점, Opus 5.5는 85.3점이었다.</p>
+    <figure aria-labelledby="benchmark-caption">
+      <img class="benchmark-image" src="https://huggingface.co/Amazon-FMR/Ergo/resolve/368c86648a928e769539f3f720a42aa85450d1eb/assets/benchmarks.png" width="1436" height="772" alt="Amazon FMR의 비교 도식. 위에는 FMR-Bench의 AI SWE, Ultra Long Horizon, Code Quality가 있고 아래에는 FrontierSWE v2와 DeepSWE가 있다. Ergo는 DeepSWE에서 Kimi K3.1 Pro 다음으로 표시된다." loading="lazy" decoding="async">
+      <figcaption id="benchmark-caption">Amazon FMR의 원본 비교 그림. 위 세 항목은 자체 FMR-Bench이고 아래 두 항목은 공개 코딩 평가다. 패널별로 점수 단위와 막대의 척도가 다르다. <a href="https://huggingface.co/Amazon-FMR/Ergo/resolve/368c86648a928e769539f3f720a42aa85450d1eb/assets/benchmarks.png">원본 크게 보기</a> / <a href="https://huggingface.co/Amazon-FMR/Ergo">Hugging Face 모델 카드</a></figcaption>
+    </figure>
+    <table class="benchmarks">
+      <caption>Amazon 발표의 공개 코딩 평가 점수. pass@1은 한 번의 시도에서 과제를 해결하는 비율이다.</caption>
+      <thead><tr><th scope="col">평가</th><th scope="col">Ergo</th><th scope="col">Kimi K3.1 Pro</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">DeepSWE<br>pass@1</th><td>74.2%</td><td>77.9%</td></tr>
+        <tr><th scope="row">FrontierSWE v2<br>점수</th><td>31.5</td><td>29.3</td></tr>
+        <tr><th scope="row">Terminal-Bench 4.0<br>pass@1</th><td>46.2%</td><td>63.3%</td></tr>
+        <tr><th scope="row">ProgramBench<br>Almost resolved</th><td>23.5</td><td>24.1</td></tr>
+      </tbody>
+    </table>
+    <p>비교에 포함된 가중치 공개 모델 가운데 Ergo는 FrontierSWE v2에서 가장 높았고 DeepSWE와 Terminal-Bench 4.0에서는 Kimi가 앞섰다. 과학 문제를 다루는 Terminal-Bench Science 0.1에서도 Ergo는 21.3%로 같은 표의 Kimi 35.7%보다 낮았다. <a href="https://www.aboutamazon.com/amazon-ergo">Amazon 전체 결과표</a></p>
+    <p>독립 평가 기관 Artificial Analysis는 12월 2일 조회 기준 종합 지수(v5.0.2)에서 Ergo를 38점으로 표시했다. Plotly가 출시 당일 도구 호출 업데이트를 반영한 Ergo를 시험했을 때는 데이터 분석 문제 43개 중 40개를 통과했다. 놓친 세 문제는 모두 데이터에 숨겨진 패턴을 찾아야 하는 유형이었다. <a href="https://artificialanalysis.ai/models/amazon-ergo">Artificial Analysis</a> / <a href="https://plotly.com/blog/ergo-plotly-data-analytics-bench/">Plotly 측정</a></p>
+    <details>
+      <summary>과학과 전문 업무 평가</summary>
+      <p>Amazon 발표 표에서 연구 과제를 푸는 FrontierML은 24.5점이었다. 전문 업무 평가에서는 AutomationBench-AA가 70.0점, GDPval-AA 1.0이 가중 점수 86.2점, Briefcase-AA 1.1이 Elo 1615였다. 이 중 Ergo의 AutomationBench와 Briefcase 점수는 독립 리더보드에서 가져온 발표 당시 값이다. <a href="https://www.aboutamazon.com/amazon-ergo">Amazon 전체 결과표</a></p>
+    </details>
+  </section>
+
+  <section aria-labelledby="demo-title">
+    <h2 id="demo-title">프롬프트 한 번으로 만든 결과물</h2>
+    <p>Amazon이 공개한 시연에서 Ergo는 <code>DESIGN.md</code>를 읽고 요청 제한 라이브러리를 만들었다. 표준 라이브러리만 사용해 숨겨진 테스트 48개를 통과했다고 한다. 체스 데모에서 규칙 엔진이 센 합법적인 진행 경로 수는 <code>perft</code> 기준값과 일치했다. 블랙홀 데모에서는 휘어진 빛의 경로를 계산해 브라우저에 그리는 코드를 짰다.</p>
+    <p>설계 문서나 데이터가 필요한 과제에는 Amazon이 파일도 제공했다. Ergo는 첫 지시를 받은 뒤 실행 도구로 결과까지 검증했다. <a href="https://www.aboutamazon.com/amazon-ergo">Amazon 시연과 프롬프트</a></p>
+    <details>
+      <summary>나머지 공개 시연 네 가지</summary>
+      <ul>
+        <li>푸리에 급수 데모는 그린 도형을 회전하는 원으로 다시 그렸다. Amazon은 계수 598개가 NumPy 결과와 일치했다고 밝혔다.</li>
+        <li>공기 저항 실습용 시뮬레이션은 교사의 자료를 읽어 만든 단일 HTML 파일이다. 발표에서는 정답 7개 사례를 통과했다.</li>
+        <li>매입채무 과제는 스캔에서 추출한 텍스트 62건을 주문과 입고 기록에 맞췄다. 위장 중복 2건을 걸러냈다고 한다.</li>
+        <li>고객 지원 과제는 이메일 60건을 분류하고 긴급 건을 골랐다. 지원 언어별 답변 초안과 대시보드도 만들었다.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section aria-labelledby="speed-title">
+    <h2 id="speed-title">초당 400토큰과 작업 완료 시간</h2>
+    <p>Amazon이 공개한 Bedrock 기본 모드는 Trainium3에서 초당 400개 이상의 출력 토큰을 생성한다. 초당 2,200개는 Trainium3에 토큰 생성 일부를 처리하는 SRAM 기반 칩을 결합한 Trainium3SR의 Turbo 모드 수치다. 발표 시점에 Turbo는 제한 프리뷰였고 가격은 추후 공개 예정이다. <a href="https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/">AWS 속도 발표</a></p>
+    <p>Amazon 내부 AI SWE에서 Ergo가 과제 하나를 끝내는 데 평균 14.3분과 1.41달러가 들었다. 같은 비교에서 Kimi K3.1 Pro는 21.7분과 1.58달러였다. 걸린 시간은 7.4분(약 34%) 줄었다. 이 차이를 처리율로 환산한 약 1.52배가 Amazon이 발표한 “50% 빠르다”에 해당한다. <a href="https://www.aboutamazon.com/amazon-ergo">Amazon 작업당 비교</a></p>
+    <p>Plotly가 OpenRouter에서 측정한 Ergo의 생성 속도는 초당 약 370토큰이었다. 분석 과제를 끝내는 데 걸린 시간의 중앙값은 Ergo가 31초, 시험 리더보드가 29초였다. 과제 시간에는 도구를 실행하고 그 결과를 모델에 다시 보내는 시간도 들어간다. <a href="https://plotly.com/blog/ergo-plotly-data-analytics-bench/">Plotly 측정 조건</a></p>
+    <table class="rates">
+      <caption>Bedrock 글로벌 프로필 온디맨드 요금 (100만 토큰당 USD)</caption>
+      <thead><tr><th scope="col">토큰 구분</th><th scope="col">가격</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">일반 입력</th><td>$1.00</td></tr>
+        <tr><th scope="row">출력</th><td>$3.00</td></tr>
+        <tr><th scope="row">캐시 읽기</th><td>$0.03</td></tr>
+        <tr><th scope="row">캐시 쓰기 (30분)</th><td>$1.25</td></tr>
+      </tbody>
+    </table>
+    <p class="note">예를 들어 일반 입력 10만 토큰에 캐시 읽기 50만 토큰과 캐시 쓰기 10만 토큰, 출력 2만 토큰이 들었다면 모델 사용료는 $0.30이다. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html#model-card-amazon-ergo-1-0-pricing">Bedrock 요금과 모델 사양</a></p>
+  </section>
+
+  <section aria-labelledby="hardware-title">
+    <h2 id="hardware-title">직접 띄울 때 필요한 GPU와 RAM</h2>
+    <table class="weights">
+      <caption>공식 가중치 내려받기 크기와 SGLang 배포 구성 예</caption>
+      <thead><tr><th scope="col">가중치</th><th scope="col">파일 크기</th><th scope="col">GPU 구성 예</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">MXFP4</th><td>626GB</td><td>GB300 4장</td></tr>
+        <tr><th scope="row">MXFP8</th><td>1.17TB</td><td>Blackwell 계열 8장</td></tr>
+        <tr><th scope="row">BF16</th><td>2.22TB</td><td>Blackwell 계열 16장</td></tr>
+      </tbody>
+    </table>
+    <p>626GB는 낮은 정밀도로 저장한 MXFP4 가중치 파일의 용량이다. VRAM 24GB와 시스템 RAM 64GB를 합쳐도 이 가중치를 메모리에 모두 올릴 수 없다. GPU에는 가중치 외에 KV 캐시와 추론 엔진이 쓸 공간도 필요하다.</p>
+    <p>SGLang의 GB300 4장 구성에서는 MXFP4 가중치만 GPU당 약 147GiB를 차지한다. FP8 KV 캐시를 쓸 때 100만 토큰에 가까운 요청 하나는 전체 범위를 보는 16개 층에 약 32GiB의 캐시를 쓴다. 필요한 시스템 RAM은 가중치나 KV 캐시를 CPU 쪽에 얼마나 둘지에 따라 달라진다.</p>
+    <p>가중치 일부를 시스템 RAM에 두는 SGLang 예시는 DGX Station 두 대를 400Gb/s RDMA로 연결한다. 장비 한 대당 GPU HBM 250GiB와 호스트 RAM 494GiB가 있고 이 구성의 컨텍스트 한도는 32K다. vLLM에는 MXFP4를 H200 8장으로 실행하는 구성도 있다. <a href="https://docs.sglang.io/cookbook/autoregressive/Amazon/Ergo">SGLang 배포 가이드</a> / <a href="https://vllm.ai/blog/2026-12-01-amazon-ergo">vLLM 배포 예</a></p>
+    <p>함께 공개한 6.48GB짜리 DSpark는 추론 속도를 높이는 보조 모델이다. 추측 디코딩에서는 DSpark가 다음 토큰 후보를 먼저 만들고 전체 Ergo가 후보를 검사한다. <a href="https://huggingface.co/Amazon-FMR/Ergo-dspark">DSpark 모델 카드</a></p>
+  </section>
+
+  <section aria-labelledby="access-title">
+    <h2 id="access-title">Bedrock으로 호출하거나 가중치를 배포한다</h2>
+    <p>서울 리전에서는 Bedrock의 글로벌 프로필인 <code>global.amazon.ergo-1.0</code>으로 호출할 수 있다. 서울은 요청을 보내는 리전이고 실제 추론 위치는 글로벌 프로필의 라우팅을 따른다. Bedrock은 Responses, Chat Completions, Converse, InvokeModel API를 제공한다. AWS 문서에는 Codex와 OpenCode, Kiro 연결 방법과 LiteLLM을 경유하는 Claude Code 구성도 있다. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0-coding-tools.html">코딩 도구 연결 문서</a></p>
+    <p>가중치를 내려받아 SGLang이나 vLLM으로 배포할 수 있고 SageMaker AI에서는 자체 데이터로 미세 조정할 수 있다. <a href="https://aws.amazon.com/products/ergo/">AWS 배포 및 모델 맞춤화 안내</a></p>
+    <p>Bedrock에서 Amazon은 프롬프트와 응답을 보관하거나 모델 학습에 쓰지 않는다고 밝힌다. AWS 출시 공지는 자동화된 남용 탐지 조건을 명시한다. 자체 배포하거나 미세 조정하면 운영하는 쪽에서 실행 환경의 데이터 보호와 도구 권한을 맡는다. <a href="https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-ergo-open-weight-foundation-model-amazon-bedrock/">AWS 출시 공지</a> / <a href="https://docs.aws.amazon.com/ai/responsible-ai/amazon-ergo/overview.html">AI Service Card</a></p>
+    <details>
+      <summary>상용 사용에 적용되는 라이선스 조건</summary>
+      <p>Amazon의 가중치 라이선스는 실행과 수정, 미세 조정, 재배포, 상용 제품 통합을 허용한다. 배포물에는 라이선스를 포함하고 허용 사용 정책을 따라야 한다. 정책에는 안전장치를 의도적으로 우회해 Amazon이 막았거나 정책이 금지한 기능을 활성화하는 행위를 금지하는 조항이 있다.</p>
+      <p>라이선스 이용자나 계열사가 모델 API 호스팅 사업을 운영하고 합산 총매출이 연속 12개월 동안 2,000만 달러를 넘으면 그 사업에서 Ergo를 제공하기 전에 Amazon과 별도 서면 계약을 맺어야 한다. 사내 사용과 해당 사업 범위 밖의 자체 제품 기능은 이 조항의 예외다. <a href="https://huggingface.co/Amazon-FMR/Ergo/blob/main/LICENSE.md">라이선스 원문</a></p>
+    </details>
+    <p>직접 써 보게 된다면 같은 저장소와 하네스에서 모델만 바꿔 비교해 보고 싶다. 첫 토큰을 받기까지 걸린 시간과 패치가 테스트를 통과하기까지 걸린 시간을 따로 재고 과제당 청구 토큰도 기록해 볼 생각이다.</p>
+  </section>
+
+  <footer class="sources" aria-labelledby="sources-title">
+    <h2 id="sources-title">참고 자료</h2>
+    <ul>
+      <li><a href="https://news.hada.io/topic?id=38205">처음 읽은 GeekNews 글</a> / <a href="https://www.aboutamazon.com/amazon-ergo">Amazon FMR 발표 원문</a></li>
+      <li><a href="https://huggingface.co/Amazon-FMR/Ergo">공개 가중치 모델 카드</a> / <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html">Bedrock 모델 카드</a>. 두 카드에 적힌 지식 기준 시점은 각각 2026년 6월과 5월이다.</li>
+      <li><a href="https://docs.sglang.io/cookbook/autoregressive/Amazon/Ergo">SGLang 배포 문서</a> / <a href="https://recipes.vllm.ai/Amazon-FMR/Ergo">vLLM 레시피</a></li>
+      <li><a href="https://artificialanalysis.ai/models/amazon-ergo">Artificial Analysis 독립 평가</a> / <a href="https://plotly.com/blog/ergo-plotly-data-analytics-bench/">Plotly 시험 결과</a></li>
+    </ul>
+    <p>가격, 리전 및 독립 평가 조회일은 2026년 12월 2일이다.</p>
+  </footer>
+</div>
