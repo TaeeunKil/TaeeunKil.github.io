@@ -50,6 +50,11 @@
         </a>
   </div>
     <section>
+      <h2>Rust란?</h2>
+      <p>Rust는 메모리 안전성과 실행 성능을 함께 고려해 설계한 프로그래밍 언어다. 운영체제나 임베디드 장치에 들어가는 코드를 비롯해 서버와 명령줄 도구를 만드는 데도 쓰인다. Rust는 값마다 누가 소유하고 어디서 빌려 쓸 수 있는지 규칙을 두고, 컴파일러가 그 규칙을 검사한다. 그래서 실행 중에 가비지 컬렉터를 돌리지 않고도 이미 해제된 메모리에 접근하는 오류를 컴파일할 때 잡을 수 있다. <a class="ref" href="writing/why-rust-rewrites/#source-2" aria-label="출처 2, Rust 공식 문서">[2]</a></p>
+    </section>
+
+    <section>
       <h2>장점</h2>
       <h3>1. 실행 전에 할 수 있는 일을 미리 한다</h3>
       <p>Rust는 보통 배포 전에 기계어로 컴파일한다. 정수 배열을 훑는 코드를 예로 들면 컴파일러는 각 요소가 같은 정수 타입이라는 사실을 이미 알고 있다. 조건이 맞으면 반복자도 직접 쓴 반복문과 비슷한 기계어로 바꿀 수 있다. 파싱처럼 CPU가 같은 계산을 많이 반복하는 구간에서 차이가 날 여지가 크다. Go나 C처럼 이미 기계어로 컴파일하는 언어와 비교할 때는 메모리 할당이나 자료구조까지 봐야 한다. <a class="ref" href="writing/why-rust-rewrites/#source-2" aria-label="출처 2, Rust 공식 문서">[2]</a></p>
@@ -96,7 +101,7 @@
       <h2 id="sources-title">출처</h2>
       <ol>
         <li id="source-1"><a href="https://news.hada.io/topic?id=38440">긱뉴스 소개</a> / <a href="https://www.elian.codes/blog/26-12-03-why-is-everything-moving-to-rust">Elian Codes 원문</a></li>
-        <li id="source-2">Rust 공식 문서. <a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html">소유권과 메모리 정리</a> / <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html">참조와 빌림</a> / <a href="https://doc.rust-lang.org/book/ch13-04-performance.html">반복자의 성능</a></li>
+        <li id="source-2">Rust 공식 문서. <a href="https://rust-lang.org/">Rust 소개</a> / <a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html">소유권과 메모리 정리</a> / <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html">참조와 빌림</a> / <a href="https://doc.rust-lang.org/book/ch13-04-performance.html">반복자의 성능</a></li>
         <li id="source-3"><a href="https://blog.rust-lang.org/2026/03/02/2025-State-Of-Rust-Survey-results/">Rust 팀의 2025년 설문 결과</a></li>
         <li id="source-4"><a href="https://discord.com/blog/why-discord-is-switching-from-go-to-rust">Discord 전환 기록</a> / <a href="https://go.dev/doc/go1.26">이후 Go GC 변경 사항</a></li>
         <li id="source-5"><a href="https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/">Cloudflare의 Pingora 운영 기록</a></li>
