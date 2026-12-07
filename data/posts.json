@@ -1,5 +1,26 @@
 [
   {
+    "id": "why-rust-rewrites",
+    "number": 36,
+    "date": "2026-12-07",
+    "title": {
+      "ko": "Rust로 바꾸면 왜 빨라질까?"
+    },
+    "summary": {
+      "ko": "Rust로 옮기면 어떤 실행 비용을 줄일 수 있는지 Discord와 Cloudflare의 사례에서 살펴봤다."
+    },
+    "content": {
+      "ko": "posts/2026/why-rust-rewrites.ko.html"
+    },
+    "tags": [
+      "오늘의 공부",
+      "Rust",
+      "성능"
+    ],
+    "tagSeparator": " / ",
+    "thumbnail": "assets/posts/why-rust-rewrites/rust-logo.svg"
+  },
+  {
     "id": "amazon-ergo",
     "number": 35,
     "date": "2026-12-02",
