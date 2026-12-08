@@ -1,5 +1,26 @@
 [
   {
+    "id": "agent-memory-search",
+    "number": 37,
+    "date": "2026-12-08",
+    "title": {
+      "ko": "에이전트는 지난 대화를 어떻게 기억할까?"
+    },
+    "summary": {
+      "ko": "팀플 회의록을 예로 원본 로그 검색이 어떻게 작동하는지 살펴봤다. 자주 쓰는 답을 저장해 둘 때는 언제 갱신할지도 정해야 한다."
+    },
+    "content": {
+      "ko": "posts/2026/agent-memory-search.ko.html"
+    },
+    "tags": [
+      "오늘의 공부",
+      "에이전트",
+      "메모리"
+    ],
+    "tagSeparator": " / ",
+    "thumbnail": "assets/posts/agent-memory-search/memory-layers.svg"
+  },
+  {
     "id": "why-rust-rewrites",
     "number": 36,
     "date": "2026-12-07",

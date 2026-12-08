@@ -1,0 +1,106 @@
+<style>
+html[data-post-id="agent-memory-search"] .post-header h1 { max-width: none; margin-bottom: clamp(1.15rem, 2.5vw, 2rem); font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.12; text-wrap: balance; word-break: keep-all; }
+html[data-post-id="agent-memory-search"] .post-summary { word-break: keep-all; }
+html[data-post-id="agent-memory-search"] .post-body { margin-top: clamp(1.6rem, 3.5vw, 3rem); }
+.memory-study { max-width: 44rem; margin-inline: auto; font-size: clamp(1rem, 2vw, 1.125rem); line-height: 1.75; word-break: keep-all; overflow-wrap: anywhere; }
+.memory-study > section { margin-top: clamp(2.25rem, 5vw, 3.25rem); }
+.memory-study h2 { margin: 0 0 .8rem; font-size: clamp(1.35rem, 3.6vw, 1.8rem); line-height: 1.3; text-wrap: pretty; }
+.memory-study p { margin: 0 0 .85rem; }
+.memory-study blockquote { margin: 1rem 0; border-inline-start: 2px solid var(--accent); padding-inline-start: 1rem; }
+.memory-study figure { margin: 1.35rem 0; }
+.memory-study figcaption { margin-top: .65rem; color: var(--muted); font-size: .875rem; line-height: 1.55; }
+.memory-study a { text-underline-offset: .15em; overflow-wrap: anywhere; }
+.memory-study .memory-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; border-block: 1px solid var(--line); }
+.memory-study .memory-flow li { padding: .75rem .9rem; }
+.memory-study .memory-flow li + li { border-inline-start: 1px solid var(--line); }
+.memory-study .memory-flow strong { display: block; font-weight: 700; }
+.memory-study .memory-flow code { font-size: .82em; overflow-wrap: anywhere; }
+.memory-study table { width: 100%; border-collapse: collapse; font-size: .95em; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.memory-study :is(th, td) { padding: .55rem .5rem; border-bottom: 1px solid var(--line); text-align: start; }
+.memory-study :is(th, td):not(:first-child) { text-align: end; }
+.memory-study .memory-levels { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin: 0; border-top: 1px solid var(--line); font-size: .95em; }
+.memory-study .memory-levels dt, .memory-study .memory-levels dd { margin: 0; padding: .6rem .5rem; border-bottom: 1px solid var(--line); }
+.memory-study .memory-levels dt { font-weight: 700; }
+.memory-study .memory-sources { padding-top: 1rem; border-top: 1px solid var(--line); }
+.memory-study .memory-sources h2 { font-size: 1.2rem; }
+.memory-study .memory-sources ul { margin: 0; padding-inline-start: 1.35rem; font-size: .9rem; }
+@media (max-width: 34rem) {
+  .memory-study .memory-flow { grid-template-columns: 1fr; }
+  .memory-study .memory-flow li + li { border-inline-start: 0; border-top: 1px solid var(--line); }
+  .memory-study :is(th, td) { padding-inline: .25rem; }
+}
+</style>
+
+<div class="memory-study">
+  <p>긱뉴스에서 Hatchery의 <a href="https://news.hada.io/topic?id=38448">「에이전트 메모리의 쓰라린 교훈」</a>을 읽었다. AI가 지나간 대화에서 뭘 기억할지 미리 골라두는 대신, 질문이 들어올 때 원문을 직접 찾게 하면 어떨까. 팀플 회의록을 떠올리니 차이가 보였다.</p>
+
+  <blockquote>“발표 자료는 금요일까지 만들자. 교수님이 표지 양식을 따로 주시면 표지는 토요일에 만들고.”</blockquote>
+
+  <p>회의 직후에 “발표 자료 마감은 금요일”이라고만 요약해 뒀다고 하자. 며칠 뒤 “표지도 금요일까지야?”라고 물으면 요약에 빠진 예외를 알 수 없다. 회의할 때는 나중에 누가 표지만 따로 물어볼지 몰랐으니까. 회의록이 남아 있다면 그때 ‘표지’를 찾아 앞뒤 문장을 읽을 수 있다.</p>
+
+  <section aria-labelledby="memory-search">
+    <h2 id="memory-search">질문을 받으면 어디부터 찾을까?</h2>
+    <p>에이전트 메모리는 지난 대화나 작업 기록을 다음 작업에서도 꺼내 쓰게 해 주는 기능이다. Hatchery는 기록을 SQLite에 저장하고 모델에 본문을 검색하는 도구를 줬다. 모델이 검색할 단어를 고르면, 하네스가 도구를 실행하고 결과를 모델에 돌려준다.</p>
+
+    <figure aria-labelledby="memory-flow-caption">
+      <ol class="memory-flow">
+        <li><strong>1. ‘표지’가 나온 곳 찾기</strong><code>sessions_search</code>가 문장 조각과 대화 위치를 반환한다.</li>
+        <li><strong>2. 앞뒤 메시지 읽기</strong><code>sessions_read</code>로 해당 구간의 원문을 열어 양식 조건을 확인한다.</li>
+        <li><strong>3. 조건까지 답하기</strong>“교수님이 양식을 주시면 표지는 토요일이야.”</li>
+      </ol>
+      <figcaption id="memory-flow-caption">여러 대화를 검색하는 도구를 가상의 팀플 사례에 대입한 그림. 실제 실행 로그는 아니다. <a href="https://github.com/clavia-labs/agent-memory-benchmarks/blob/main/lib/sessions.ts">검색 도구 코드</a></figcaption>
+    </figure>
+
+    <p>단어 검색에는 SQLite FTS5를 쓴다. 검색 결과에 나온 짧은 문장만으로 판단하기 어려우면 원문을 더 읽거나 ‘양식’으로 다시 찾을 수 있다. 날짜나 작성자처럼 기록의 항목을 기준으로 좁힐 때는 읽기 전용 SQL도 쓸 수 있다. DolphinBench 실험에서는 여러 대화용 도구와 이름이 조금 다른 <code>log_search</code>와 <code>log_query</code> 등을 사용했다. <a href="https://github.com/clavia-labs/agent-memory-benchmarks/blob/main/benchmarks/dolphinbench/log.ts">DolphinBench 실행 코드</a></p>
+  </section>
+
+  <section aria-labelledby="memory-bench">
+    <h2 id="memory-bench">시험에서는 답변보다 행동을 봤다</h2>
+    <p>DolphinBench에는 가상 사용자 3명의 대화와 총 600개 과제가 있다. 예를 들어 몇 년 전 흘려 말한 식당 선호를 찾아 오늘의 주문 요청에 반영해야 한다. 팀플로 치면 “표지는 토요일”이라고 말하는 데서 끝나지 않고, 일정 등록 도구에 실제로 토요일을 넣었는지까지 보는 셈이다. <a href="https://github.com/mem0ai/dolphinbench">DolphinBench 과제와 채점 방식</a></p>
+
+    <figure aria-labelledby="memory-bench-caption">
+      <table aria-label="DolphinBench에서 보고된 방식별 과제 통과율과 비용">
+        <thead><tr><th scope="col">방식</th><th scope="col">통과율</th><th scope="col">보고 비용</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">원본 로그 검색</th><td>85.7%</td><td>$4.73</td></tr>
+          <tr><th scope="row">Graphon</th><td>84.0%</td><td>$11.84</td></tr>
+          <tr><th scope="row">Mem0</th><td>70.7%</td><td>$96.21</td></tr>
+        </tbody>
+      </table>
+      <figcaption id="memory-bench-caption">GPT-5.6 Luna 기준으로 원문에 제시된 수치. Graphon은 자체 보고값이다. 원본 로그는 Tardigrade에서, Mem0는 Hermes에서 실행됐다. <a href="https://hatchery.build/blog/the-bitter-lesson-for-agent-memory#results">Hatchery 결과</a> / <a href="https://github.com/mem0ai/dolphinbench/tree/main/results">DolphinBench 공개 결과</a></figcaption>
+    </figure>
+
+    <p>원본 로그의 $4.73은 600개 과제를 수행할 때 발생한 모델 호출 비용을 합친 값이다. 원문을 SQLite에 넣는 데는 모델을 쓰지 않았다. 다만 Mem0와는 모델 이름이 같아도 실행 환경이 달랐다. 비용 차이 중 얼마가 기록을 저장하는 방식에서 나왔는지는 이 표로 알기 어렵다. <a href="https://github.com/clavia-labs/agent-memory-benchmarks/blob/main/benchmarks/dolphinbench/run_log.py">비용 집계 코드</a></p>
+
+    <p>다른 평가에서는 여러 대화에서 예전 사실을 찾거나(LongMemEval), 아주 긴 대화에서 한 부분을 되찾거나(BEAM), 지난 작업에서 배운 것을 다음 작업에 적용했다(Continual Learning Bench). DB 탐색 과제에선 작업 사이에 위키를 미리 만드는 방식이 일부 모델의 점수를 올렸지만, 성능이 높은 모델군에서는 뚜렷한 추가 이득이 없었다. <a href="https://hatchery.build/blog/the-bitter-lesson-for-agent-memory#benchmarks">평가 구성과 결과</a></p>
+  </section>
+
+  <section aria-labelledby="memory-cache">
+    <h2 id="memory-cache">공지에 적힌 금요일은 언제 지울까?</h2>
+    <p>긱뉴스의 <a href="https://news.hada.io/topic?id=38448#cid71259">ttalkkakman 댓글</a>은 검색을 답변 시점으로 미뤘을 때의 비용을 짚었다. “발표 자료 마감 언제야?” 같은 질문에 매번 회의록을 여러 건 읽고 답하면 그만큼 기다려야 한다. 원문 저자는 자주 쓰는 답과 원본으로 가는 길을 따로 두자고 제안한다.</p>
+
+    <figure aria-labelledby="memory-levels-caption">
+      <dl class="memory-levels">
+        <dt>L0 캐시</dt><dd>바로 보여 줄 답. “발표 자료는 금요일까지.”</dd>
+        <dt>L1 색인</dt><dd>답이 나온 위치. “마감 얘기는 월요일 회의록 12번.”</dd>
+        <dt>L2 원본</dt><dd>월요일 회의록부터 이후 변경 사항까지 담긴 전체 기록.</dd>
+      </dl>
+      <figcaption id="memory-levels-caption">원문이 제안한 3계층을 팀플 사례로 풀어 쓴 예시. 계층 전체를 구현한 성능 결과는 원문에 없다. <a href="https://hatchery.build/blog/the-bitter-lesson-for-agent-memory#a-bitter-lesson-friendly-memory-system">원문의 설계 제안</a></figcaption>
+    </figure>
+
+    <p>수요일에 팀장이 마감을 목요일로 앞당겼다면 금요일이라는 답을 그대로 꺼내면 안 된다. 캐시에 “근거는 월요일 회의록 12번”을 적어두면 출처를 확인할 수 있다. 다만 새 메시지는 번호가 다르다. 근거 번호를 적어두는 것만으로는 어떤 답을 갱신해야 할지 알 수 없다.</p>
+
+    <p>그래서 댓글은 일정 앱의 ‘마감 변경’처럼 프로그램이 확실히 알아볼 수 있는 신호로 이전 캐시를 무효화하자고 한다. DB라면 스키마 버전이 바뀌었을 때 이전 버전의 가격 컬럼 정보를 다시 확인하게 할 수 있다. 원문의 DB 과제에서는 마이그레이션 전후에 가격 컬럼이 여러 개 남아 있었다. 모델은 원본 기록에서 변경 이후에 <code>prc_v2</code>를 썼다는 근거를 찾아 정답을 냈다. “하루 당기는 거 어때?”처럼 자유롭게 쓴 채팅에서는 변경이 확정됐는지부터 판단해야 한다. <a href="https://hatchery.build/blog/the-bitter-lesson-for-agent-memory#deferring-compression-until-query-time">원문의 DB 과제</a></p>
+
+    <p>댓글에서 보고 싶다고 한 수치도 이 문제와 이어진다. 가령 응답 시간의 <strong>p95가 10초</strong>면 100건 중 약 5건은 10초보다 오래 걸렸다는 뜻이다. 대부분 바로 답하더라도 원문을 여러 번 읽는 질문에서 유독 느려질 수 있다. 느린 요청의 검색 횟수와 토큰 사용량까지 함께 보면, 어떤 질문에 캐시를 둘지 판단할 근거가 생긴다.</p>
+  </section>
+
+  <section class="memory-sources" aria-labelledby="memory-sources">
+    <h2 id="memory-sources">출처</h2>
+    <ul>
+      <li><a href="https://hatchery.build/blog/the-bitter-lesson-for-agent-memory">Arjun Kumar, The bitter lesson for agent memory</a></li>
+      <li><a href="https://news.hada.io/topic?id=38448">긱뉴스 소개</a> / <a href="https://news.hada.io/topic?id=38448#cid71259">ttalkkakman 댓글</a></li>
+      <li><a href="https://github.com/clavia-labs/agent-memory-benchmarks">원본 로그 방식의 공개 코드</a> / <a href="https://github.com/mem0ai/dolphinbench">DolphinBench 과제와 결과</a></li>
+    </ul>
+  </section>
+</div>
