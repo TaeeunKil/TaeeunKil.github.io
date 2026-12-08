@@ -1,0 +1,119 @@
+html[data-post-id="cohere-transcribe-2-korean-meeting"] .post-header h1 {
+  max-width: none;
+  margin-bottom: clamp(1.15rem, 2.5vw, 2rem);
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  line-height: 1.12;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+html[data-post-id="cohere-transcribe-2-korean-meeting"] .post-summary {
+  word-break: keep-all;
+}
+html[data-post-id="cohere-transcribe-2-korean-meeting"] .post-body {
+  margin-top: clamp(1.6rem, 3.5vw, 3rem);
+}
+.cohere-study {
+  max-width: 44rem;
+  margin-inline: auto;
+  font-size: clamp(1rem, .95rem + .24vw, 1.125rem);
+  line-height: 1.75;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.cohere-study h2 {
+  font-size: clamp(1.35rem,3.6vw,1.8rem);
+  line-height: 1.35;
+  margin: 0 0 .65rem;
+}
+.cohere-study p {
+  margin: 0 0 .9rem;
+}
+.cohere-study section {
+  margin-top: clamp(2rem,5vw,3.2rem);
+}
+.cohere-study a {
+  color: inherit;
+  text-underline-offset: .17em;
+}
+.cohere-study a:hover {
+  color: var(--accent-text);
+}
+.cohere-study summary {
+  cursor: pointer;
+  text-underline-offset: .15em;
+  text-decoration: underline;
+  min-height: 44px;
+  align-content: center;
+}
+.cohere-study figure {
+  margin: 1.25rem 0;
+}
+.cohere-study figcaption, .cohere-study .note {
+  font-size: .875rem;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-top: .55rem;
+}
+.cohere-study .flow {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border-block: 1px solid var(--line);
+}
+.cohere-study .flow li {
+  padding: .8rem .7rem;
+}
+.cohere-study .flow li+li {
+  border-inline-start: 1px solid var(--line);
+}
+.cohere-study .flow strong {
+  display: block;
+  color: var(--accent-text);
+}
+.cohere-study table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .93em;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.cohere-study th, .cohere-study td {
+  border-bottom: 1px solid var(--line);
+  padding: .65rem .5rem;
+  text-align: start;
+}
+.cohere-study th:not(:first-child), .cohere-study td:not(:first-child) {
+  text-align: end;
+}
+.cohere-study .examples {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+.cohere-study .examples li+li {
+  margin-top: .55rem;
+}
+.cohere-study .sources {
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+  font-size: .9rem;
+}
+.cohere-study .sources h2 {
+  font-size: 1.15rem;
+}
+.cohere-study .sources ul {
+  padding-inline-start: 1.25rem;
+}
+@media (max-width: 35rem) {
+  .cohere-study .flow {
+    grid-template-columns: 1fr;
+  }
+  .cohere-study .flow li + li {
+    border-inline-start: 0;
+    border-top: 1px solid var(--line);
+  }
+  .cohere-study :is(th, td) {
+    padding-inline: .25rem;
+  }
+}

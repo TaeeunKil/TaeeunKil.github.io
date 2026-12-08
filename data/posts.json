@@ -1,5 +1,26 @@
 [
   {
+    "id": "cohere-transcribe-2-korean-meeting",
+    "number": 38,
+    "date": "2026-12-08",
+    "title": {
+      "ko": "Cohere Transcribe 2 Nano를 한영 혼용 음원으로 테스트해 봤다"
+    },
+    "summary": {
+      "ko": "회의 녹음 기능 검증용 음원 세 개에서 Nano는 글자 오류율 6.5%, 처리 시간 5.16초를 기록했다. 무엇을 놓쳤는지 출력도 대조했다."
+    },
+    "content": {
+      "ko": "posts/2026/cohere-transcribe-2-korean-meeting.ko.html"
+    },
+    "tags": [
+      "오늘의 공부",
+      "음성 인식",
+      "벤치마크"
+    ],
+    "tagSeparator": " / ",
+    "thumbnail": "assets/posts/cohere-transcribe-2-korean-meeting/waveform.svg"
+  },
+  {
     "id": "agent-memory-search",
     "number": 37,
     "date": "2026-12-08",

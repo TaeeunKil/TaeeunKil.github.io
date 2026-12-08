@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="100" viewBox="0 0 160 100">
+<title>한영 음성 파형</title>
+<rect width="160" height="100" fill="#f2f1ed"/>
+<path d="M21 50h118" stroke="#d6d4ce"/>
+<path d="M24 50l5-9 5 21 5-28 5 29 5-17 5 4h10l5-14 5 28 5-34 5 39 5-30 5 16 5-5h9l5-10 5 20 5-26 5 31 5-15h4" fill="none" stroke="#bf3b21" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#171716" text-anchor="middle"><text x="41" y="83">KO</text><text x="83" y="83">EN</text><text x="121" y="83">KO</text></g>
+</svg>
