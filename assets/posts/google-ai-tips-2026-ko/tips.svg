@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="100" viewBox="0 0 160 100">
+  <title>70가지 활용 팁</title>
+  <rect width="160" height="100" fill="#f2f1ed"/>
+  <path d="M23 76h114M23 82h114" stroke="#d6d4ce"/>
+  <text x="19" y="67" fill="#171716" font-family="system-ui,sans-serif" font-size="56" font-weight="700">70</text>
+  <path d="M112 34h23m-23 11h23m-23 11h23" stroke="#bf3b21" stroke-width="2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,88 @@
+.google-tips { max-width: 44rem; margin-inline: auto; line-height: 1.75; word-break: keep-all; overflow-wrap: anywhere; }
+
+.google-tips h2 {
+      margin: 0 0 .65rem;
+      font-size: clamp(1.35rem, 4vw, 1.8rem);
+      letter-spacing: -.02em;
+      line-height: 1.3;
+    }
+
+.google-tips a {
+      color: inherit;
+      text-underline-offset: .18em;
+    }
+
+.google-tips a:hover { color: var(--accent); }
+
+.google-tips a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+
+.google-tips p { margin: .65rem 0; }
+
+.google-tips nav, .google-tips section { margin-top: 2.6rem; }
+
+.google-tips section { scroll-margin-top: 1.5rem; }
+
+.google-tips nav ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 1.25rem;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+.google-tips nav a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      gap: .5rem;
+      border-bottom: 1px solid var(--line);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+.google-tips nav span { white-space: nowrap; font-weight: 400; }
+
+.google-tips .tips {
+      margin: 0;
+      padding-inline-start: 2.15rem;
+      border-top: 1px solid var(--line);
+    }
+
+.google-tips .tips li {
+      padding: .8rem 0 .9rem .32rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+.google-tips .tips li::marker { color: var(--accent); font-weight: 700; }
+
+.google-tips .tips h3 { margin: 0; font-size: 1.05rem; line-height: 1.4; }
+
+.google-tips .tips p { margin: .25rem 0 0; }
+
+.google-tips .tips .detail { margin-top: .45rem; }
+
+.google-tips .detail-source { font-size: .88rem; }
+
+.google-tips .tool { font-weight: 600; }
+
+.google-tips .back a { display: inline-flex; align-items: center; min-height: 44px; }
+html[data-post-id="google-ai-tips-2026-ko"] .post-header h1 {
+  max-width: none;
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  line-height: 1.12;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+html[data-post-id="google-ai-tips-2026-ko"] .post-summary { word-break: keep-all; }
+html[data-post-id="google-ai-tips-2026-ko"] .post-body { margin-top: clamp(1.6rem, 3.5vw, 3rem); }
+.google-tips .tool,
+.google-tips .back,
+.google-tips nav span { color: var(--muted); font-size: .88rem; }
+.google-tips .tips li::marker { color: var(--accent-text); }
+.google-tips h2,
+.google-tips h3 { text-wrap: pretty; }
+@media (max-width: 34rem) {
+  .google-tips nav ul { grid-template-columns: 1fr; }
+}

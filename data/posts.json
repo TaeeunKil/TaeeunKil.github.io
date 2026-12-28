@@ -1,5 +1,26 @@
 [
   {
+    "id": "google-ai-tips-2026-ko",
+    "number": 39,
+    "date": "2026-12-28",
+    "title": {
+      "ko": "2026년 Google AI 활용법 70가지"
+    },
+    "summary": {
+      "ko": "업무와 회의부터 코딩, 여행, 사진 편집까지 Google이 소개한 AI 팁 70가지를 한국어 예시로 정리했다."
+    },
+    "content": {
+      "ko": "posts/2026/google-ai-tips-2026-ko.ko.html"
+    },
+    "tags": [
+      "오늘의 공부",
+      "Google",
+      "Gemini"
+    ],
+    "tagSeparator": " / ",
+    "thumbnail": "assets/posts/google-ai-tips-2026-ko/tips.svg"
+  },
+  {
     "id": "cohere-transcribe-2-korean-meeting",
     "number": 38,
     "date": "2026-12-08",
