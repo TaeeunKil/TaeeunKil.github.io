@@ -1,0 +1,77 @@
+html[data-post-id="qwen4-35b-a3b-vs-flash-next"] .post-header h1 {
+  max-width: none;
+  font-size: clamp(2rem, 1.3rem + 3vw, 3.4rem);
+  line-height: 1.12;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+html[data-post-id="qwen4-35b-a3b-vs-flash-next"] .post-summary {
+  word-break: keep-all;
+  text-wrap: pretty;
+}
+
+html[data-post-id="qwen4-35b-a3b-vs-flash-next"] .post-body {
+  width: min(100%, 52rem);
+  margin-top: clamp(1.75rem, 4vw, 3rem);
+}
+
+.qwen-comparison {
+  --accent: var(--accent-text);
+  font-size: clamp(1.04rem, 1rem + .16vw, 1.125rem);
+  line-height: 1.75;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.qwen-comparison .bars li { margin: 0; }
+
+.qwen-comparison h2 {
+  margin: 0 0 .8rem;
+  font-size: clamp(1.4rem, 1.2rem + .8vw, 1.85rem);
+  letter-spacing: -.025em;
+}
+
+.qwen-comparison h3 { margin: 1.5rem 0 .55rem; font-size: 1.13rem; }
+.qwen-comparison p { margin: .65rem 0; text-wrap: pretty; }
+.qwen-comparison a { color: var(--accent); text-underline-offset: .2em; }
+.qwen-comparison a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+.qwen-comparison section { margin-top: clamp(2.25rem, 6vw, 3.75rem); }
+.qwen-comparison .source, .qwen-comparison figcaption { color: var(--muted); font-size: .88rem; }
+.qwen-comparison .number { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.qwen-comparison table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 1.15rem; }
+.qwen-comparison caption { text-align: left; font-weight: 700; padding-bottom: .45rem; }
+.qwen-comparison th, .qwen-comparison td {
+  padding: .55rem .5rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.qwen-comparison th:first-child { width: 37%; padding-inline-start: 0; }
+.qwen-comparison thead th { border-top: 1px solid var(--line); }
+.qwen-comparison .model-name { overflow-wrap: anywhere; }
+
+.qwen-comparison figure { margin: 1.6rem 0; padding: .9rem 0; border-block: 1px solid var(--line); }
+.qwen-comparison figure h3 { margin: 0 0 .7rem; }
+.qwen-comparison .bars { padding: 0; margin: 0; list-style: none; }
+.qwen-comparison .bars li + li { margin-top: .7rem; }
+.qwen-comparison .bar-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem .6rem; }
+.qwen-comparison .track { display: block; height: .55rem; margin-top: .25rem; background: var(--line); }
+.qwen-comparison .track span { display: block; height: 100%; background: var(--text); width: var(--fill); }
+.qwen-comparison .bars li:first-child .track span { background: var(--accent); }
+.qwen-comparison figcaption { margin-top: .8rem; }
+
+.qwen-comparison dl { margin: .8rem 0 0; }
+.qwen-comparison dt { margin-top: .75rem; }
+.qwen-comparison dd { margin-inline-start: 0; }
+.qwen-comparison ol { padding-inline-start: 1.45em; }
+.qwen-comparison ol li { padding-inline-start: .15em; margin: .45rem 0; }
+
+@media (max-width: 34rem) {
+  .qwen-comparison table { font-size: .91rem; }
+  .qwen-comparison th, .qwen-comparison td { padding-inline: .3rem; }
+  .qwen-comparison th:first-child { width: 39%; }
+  .qwen-comparison th:last-child, .qwen-comparison td:last-child { padding-inline-end: 0; }
+}

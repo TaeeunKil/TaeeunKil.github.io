@@ -1,5 +1,26 @@
 [
   {
+    "id": "qwen4-35b-a3b-vs-flash-next",
+    "number": 40,
+    "date": "2026-12-29",
+    "title": {
+      "ko": "Qwen4-35B-A3B vs Qwen3.8-Flash-Next"
+    },
+    "summary": {
+      "ko": "두 모델의 코딩 점수와 VRAM·RAM을 비교하고 35B 모델을 내 PC에서 돌릴 때 확인할 조건을 정리했다."
+    },
+    "content": {
+      "ko": "posts/2026/qwen4-35b-a3b-vs-flash-next.ko.html"
+    },
+    "tags": [
+      "오늘의 공부",
+      "Qwen",
+      "로컬 LLM"
+    ],
+    "tagSeparator": " / ",
+    "thumbnail": "assets/posts/qwen4-35b-a3b-vs-flash-next/memory-thumbnail.png"
+  },
+  {
     "id": "google-ai-tips-2026-ko",
     "number": 39,
     "date": "2026-12-28",
