@@ -1,5 +1,26 @@
 [
   {
+    "id": "bash-only-file-tools",
+    "number": 41,
+    "date": "2026-12-29",
+    "title": {
+      "ko": "코딩 에이전트에서 파일 도구를 빼면 어떻게 될까?"
+    },
+    "summary": {
+      "ko": "Claude Code와 Codex에서 파일 편집 과제 네 개를 32회 실행해 도구 구성에 따른 통과 여부와 입력 토큰을 비교했다."
+    },
+    "content": {
+      "ko": "posts/2026/bash-only-file-tools.ko.html"
+    },
+    "tags": [
+      "오늘의 공부",
+      "코딩 에이전트",
+      "벤치마크"
+    ],
+    "tagSeparator": " / ",
+    "thumbnail": "assets/posts/bash-only-file-tools/bash-only-results.png"
+  },
+  {
     "id": "qwen4-35b-a3b-vs-flash-next",
     "number": 40,
     "date": "2026-12-29",

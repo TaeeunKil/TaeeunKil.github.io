@@ -1,0 +1,59 @@
+html[data-post-id="bash-only-file-tools"] .post-header h1 {
+  max-width: none;
+  font-size: clamp(2.05rem, 1.35rem + 3vw, 3.45rem);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+html[data-post-id="bash-only-file-tools"] .post-summary {
+  word-break: keep-all;
+  text-wrap: pretty;
+}
+
+html[data-post-id="bash-only-file-tools"] .post-body {
+  width: min(100%, 52rem);
+  margin-top: clamp(1.75rem, 4vw, 3rem);
+}
+
+.file-tool-study {
+  --ink: var(--text);
+  --accent: var(--accent-text);
+  font-size: clamp(1.03rem, 1rem + .16vw, 1.125rem);
+  line-height: 1.75;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.file-tool-study ul { margin: .7rem 0; }
+
+.file-tool-study h2 { font-size: clamp(1.4rem, 1.2rem + .8vw, 1.85rem); margin: 0 0 .8rem; letter-spacing: -.025em; }
+.file-tool-study h3 { font-size: 1.1rem; margin: 1.4rem 0 .5rem; }
+.file-tool-study section { margin-top: clamp(2.35rem, 6vw, 3.75rem); }
+.file-tool-study p { margin: .65rem 0; text-wrap: pretty; }
+.file-tool-study a { color: var(--accent); text-underline-offset: .2em; }
+.file-tool-study a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.file-tool-study .note, .file-tool-study figcaption { color: var(--muted); font-size: .9rem; }
+.file-tool-study ul { padding-inline-start: 1.25em; }
+.file-tool-study li + li { margin-top: .35rem; }
+.file-tool-study table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 1rem 0 .7rem; }
+.file-tool-study caption { padding-bottom: .45rem; text-align: left; font-weight: 700; }
+.file-tool-study th, .file-tool-study td { padding: .55rem .45rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.file-tool-study thead th { border-top: 1px solid var(--line); }
+.file-tool-study th:first-child { width: 38%; padding-inline-start: 0; text-align: left; }
+.file-tool-study td, .file-tool-study th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.file-tool-study figure { margin: 1.5rem 0; padding: .9rem 0; border-block: 1px solid var(--line); }
+.file-tool-study figure h3 { margin: 0 0 .8rem; }
+.file-tool-study figure dl { margin: 0; }
+.file-tool-study figure dt { display: flex; justify-content: space-between; gap: .5rem; font-weight: 600; }
+.file-tool-study figure dt:not(:first-child) { margin-top: .75rem; }
+.file-tool-study figure dd { margin: .25rem 0 0; }
+.file-tool-study .track { height: .55rem; background: var(--line); }
+.file-tool-study .fill { display: block; width: var(--value); height: 100%; background: var(--accent); }
+.file-tool-study figcaption { margin-top: .8rem; }
+@media (max-width: 34rem) {
+  .file-tool-study table { font-size: .9rem; }
+  .file-tool-study th, .file-tool-study td { padding-inline: .25rem; }
+  .file-tool-study td:last-child, .file-tool-study th:last-child { padding-inline-end: 0; }
+}

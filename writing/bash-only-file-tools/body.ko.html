@@ -1,0 +1,84 @@
+<link rel="stylesheet" href="assets/posts/bash-only-file-tools/article.css?v=39c42eda54">
+<div class="file-tool-study">
+  <p>GeekNews에서 코딩 에이전트의 파일 편집을 Bash에 맡겨도 된다는 글을 읽었다. 원문을 쓴 ytimesy 개발자는 자기 에이전트에 Bash만 열어 주고도 작은 파일 작업을 모두 통과했다고 했다. 읽고 나니 쓰던 도구에서도 그 설정이 가능한지 궁금했다.</p>
+  <p>그래서 Claude Code에 실험을 맡겼다. Windows에서 네 가지 파일 작업을 비교했더니 셸만 열어 준 실행도 전부 통과했다. Claude Code의 입력 토큰은 약 22% 줄었지만 API 비용 환산액은 약 3% 차이였다. Codex에서는 입력 토큰이 소폭 늘었다.</p>
+  <p class="note">계기가 된 글 <a href="https://ytimesy.com/blog/bash-only">ytimesy 원문</a> / <a href="https://news.hada.io/topic?id=39819">GeekNews 소개</a></p>
+
+  <section aria-labelledby="setup">
+    <h2 id="setup">쓰던 도구에서 파일 편집 기능을 빼는 법</h2>
+    <p><strong>Claude Code 2.1.354</strong>에서는 <code>--tools "Bash"</code>로 내장 도구 목록을 제한했다. 비교군에는 파일을 읽고 쓰고 수정하는 <code>Read</code>, <code>Write</code>, <code>Edit</code>를 함께 줬다. 사용자 설정을 불러오지 않았고 훅과 스킬도 껐다. MCP 서버는 연결하지 않았다. 두 구성의 셸은 Git Bash였다.</p>
+    <p><strong>Codex CLI 0.179.0</strong>에서는 <code>codex debug models</code>로 내보낸 모델 카탈로그를 사용했다. 셸 전용 구성에선 해당 모델의 <code>apply_patch_tool_type</code>을 <code>null</code>로 바꿨다. 두 구성에 각각 카탈로그를 읽힌 뒤 <code>apply_patch</code>로 고쳐 달라고 요청했다. 기본 구성은 도구를 호출했고 셸 전용 구성은 도구가 없다고 답한 뒤 파일을 그대로 뒀다. 본 실험에서 Codex가 쓴 셸은 PowerShell이었다.</p>
+    <p class="note">Claude Code의 <code>--tools</code>와 Codex의 <code>model_catalog_json</code>은 문서에서 확인할 수 있다. Codex의 도구 제거는 이 버전에서 확인한 카탈로그 변경이다. <a href="https://code.claude.com/docs/en/cli-reference">Claude Code CLI 문서</a> / <a href="https://developers.openai.com/ja-JP/docs/config-file/config-reference">Codex 설정 문서</a></p>
+  </section>
+
+  <section aria-labelledby="method">
+    <h2 id="method">똑같은 카드 40개 중 두 개만 고치기</h2>
+    <p>Claude Code의 Opus 5.6이 과제를 설계하고 실행한 뒤 결과를 해석했다. Opus 5.6은 실험에 참가한 모델이기도 하다. 아래 표와 통과 수는 보관한 실행 로그와 결과 파일을 다시 대조해 집계했다.</p>
+    <ul>
+      <li>비슷한 HTML 카드 40개 중 지정한 두 개만 바꾼다.</li>
+      <li>CRLF 줄바꿈을 쓰는 한글 INI에서 값 하나를 바꾸고 한 줄을 추가한다.</li>
+      <li>백틱과 따옴표가 섞인 Markdown의 두 곳을 수정한다. 달러 기호도 그대로 보존해야 한다.</li>
+      <li>JS 파일 7개에서 함수 이름을 바꾸되 이름이 비슷한 함수와 <code>vendor</code> 폴더는 그대로 둔다.</li>
+    </ul>
+    <p>Windows 11 한 대에서 Claude Code는 Opus 5.6을 쓰고 Codex는 GPT-6.3 Astra를 썼다. 추론 강도는 둘 다 <code>medium</code>이었다. 네 과제를 도구 구성마다 두 번씩 실행해 본 실험은 총 32회였다. 도구 제거 확인과 예비 실행은 집계에서 뺐다.</p>
+    <p>채점할 때는 작업 폴더의 파일 경로 목록과 각 파일의 SHA-256 해시를 정답과 비교했다. 바꿔야 할 파일이 틀려도 실패하고 건드리지 말아야 할 파일을 바꿔도 실패한다. 한글 INI도 두 구성 모두 인코딩과 줄바꿈을 보존했다.</p>
+    <p class="note">동시 실행 수는 Claude Code 4개와 Codex 8개였다. 시간은 각 CLI 안에서 도구 구성별로 비교했다. Codex에서 사용자 설정 파일은 제외했지만 전역 지침과 스킬의 로드 여부는 확인하지 않았다.</p>
+  </section>
+
+  <section aria-labelledby="claude">
+    <h2 id="claude">Claude Code는 입력이 줄고 비용은 비슷했다</h2>
+    <table>
+      <caption>Claude Code 네 과제의 실행별 평균</caption>
+      <thead><tr><th scope="col">지표</th><th scope="col">도구 4개</th><th scope="col">Bash 전용</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">통과</th><td>8/8</td><td>8/8</td></tr>
+        <tr><th scope="row">입력 토큰</th><td>21,514</td><td>16,830</td></tr>
+        <tr><th scope="row">캐시 읽기 토큰</th><td>19,615</td><td>14,837</td></tr>
+        <tr><th scope="row">API 비용 환산</th><td>$0.0315</td><td>$0.0304</td></tr>
+        <tr><th scope="row">경과 시간</th><td>8.8초</td><td>8.6초</td></tr>
+      </tbody>
+    </table>
+    <figure aria-labelledby="cost-chart">
+      <h3 id="cost-chart">도구 4개를 100으로 두면</h3>
+      <dl>
+        <dt><span>Bash 전용 입력 토큰</span><span>약 78</span></dt>
+        <dd class="track" aria-hidden="true"><span class="fill" style="--value: 78.23%"></span></dd>
+        <dt><span>Bash 전용 API 비용 환산액</span><span>약 97</span></dt>
+        <dd class="track" aria-hidden="true"><span class="fill" style="--value: 96.73%"></span></dd>
+      </dl>
+      <figcaption>Claude Code 본 실험 16회 로그. 각 구성 8회 평균의 비율이다. 회색 트랙 끝이 도구 4개 구성의 평균인 100이다. 비용은 CLI가 보고한 API 요금 환산액이다.</figcaption>
+    </figure>
+    <p>전체 입력에서 캐시 읽기를 빼면 실행당 약 1,899토큰에서 1,993토큰으로 오히려 조금 늘었다. 줄어든 부분은 캐시 읽기에 집중됐다. 캐시 읽기 토큰은 일반 입력과 요율이 달라 입력 합계가 줄어든 만큼 비용이 움직이지는 않는다.</p>
+    <p>평균 비용을 낮춘 건 HTML 카드 과제였다. 이 과제는 실행당 약 $0.0365에서 $0.0265로 내려갔다. 나머지 세 과제의 평균 비용은 Bash 전용에서 약 5~9% 더 높았다. 카드 과제를 도구 4개로 돌린 한 번은 $0.0473까지 올라갔다.</p>
+    <p>Opus의 입력 토큰 합계를 로그에서 센 Opus 요청 수로 나누면 평균이 6,884토큰에서 5,610토큰으로 줄었다. 과제별 차이는 약 1,070~1,500토큰이다. 도구 설명이 빠진 영향일 수 있다. 설명만 따로 떼어 토큰을 세지는 않았다.</p>
+    <p>도구 4개를 쓸 수 있을 때도 Bash 호출이 13번으로 가장 많았다. <code>Edit</code>는 따옴표가 많은 Markdown을 고친 두 실행에서만 등장했다. 셸 명령을 따로 살핀 아홉 실행에서는 원본 복사부터 수정 후 <code>diff</code> 확인까지 한 명령에 묶었다.</p>
+    <p class="note"><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Claude API의 프롬프트 캐시 요율과 토큰 집계 방식</a></p>
+  </section>
+
+  <section aria-labelledby="codex">
+    <h2 id="codex">Codex는 기본 구성에서도 셸로 주로 고쳤다</h2>
+    <table>
+      <caption>Codex 네 과제의 실행별 평균</caption>
+      <thead><tr><th scope="col">지표</th><th scope="col">기본 구성</th><th scope="col">셸 전용</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">통과</th><td>8/8</td><td>8/8</td></tr>
+        <tr><th scope="row">입력 토큰</th><td>64,185</td><td>66,804</td></tr>
+        <tr><th scope="row">경과 시간</th><td>24.9초</td><td>26.5초</td></tr>
+        <tr><th scope="row">도구 호출</th><td>2.5회</td><td>2.6회</td></tr>
+      </tbody>
+    </table>
+    <p>기본 구성 8회 중 <code>apply_patch</code>로 파일을 고친 건 한 번이었다. 나머지는 이미 셸을 거쳤다. 두 구성을 합치면 16회 중 14회에서 PowerShell로 .NET의 바이트 읽기와 쓰기를 사용했다. 나머지 두 번은 각각 Node 스크립트와 <code>apply_patch</code>였다.</p>
+    <p>과제별로 보면 백틱이 많은 문서에서는 셸 전용의 입력이 줄었다. JS 이름 변경에서는 반대였고 셸 전용 한 번의 입력은 약 11만 토큰까지 갔다. 두 번씩 실행한 과제라 이런 한 번이 평균에 크게 반영된다. Codex 비용은 로그에 없어 비교할 수 없었다.</p>
+  </section>
+
+  <section aria-labelledby="context">
+    <h2 id="context">원문의 59% 절감과 이번 결과를 같이 읽는 법</h2>
+    <p>ytimesy의 원문에서는 모델 네 개가 작은 과제 10개를 수행했다. 도구가 있는 구성과 Bash 전용 구성에서 총 240회 모두 통과했고 모델별 입력 토큰은 20~38% 줄었다. 59%는 별도 결과다. 실제 ytimesy 구성에서 GPT-6.3 Astra로 같은 과제를 다시 실행했을 때 나온 값이다. 그 실험에서는 비용도 46% 줄었다. <a href="https://ytimesy.com/blog/bash-only">ytimesy 실험 조건과 결과</a></p>
+    <p>이번에는 Windows에서 이미 쓰고 있는 두 CLI로 작은 파일 편집을 맡겼다. 특히 Codex에서는 <code>apply_patch</code> 하나만 뺐다. 원문과 도구 목록 및 실행 환경이 달라 절감률을 그대로 가져올 수 없다.</p>
+  </section>
+
+  <section aria-labelledby="conclusion">
+    <h2 id="conclusion">작은 편집에는 셸로 충분했다</h2>
+    <p>작은 파일 편집 네 가지는 전용 도구를 빼도 끝낼 수 있었다. 다만 이번 결과만으로 비용을 아끼려고 도구를 뺄 근거는 약했다. 도구를 줄일지 결정하려면 평소 맡기는 작업에서 테스트 통과 여부와 작업 한 건의 비용을 같이 봐야 한다.</p>
+  </section>
+</div>
